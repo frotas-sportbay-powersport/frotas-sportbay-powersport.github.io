@@ -24,6 +24,7 @@ const STATIC = {
   '/icon-512.png': ['icon-512.png', 'image/png'],
   '/icon-maskable-512.png': ['icon-maskable-512.png', 'image/png'],
   '/favicon.ico': ['favicon.ico', 'image/x-icon'],
+  '/sw.js': ['sw.js', 'application/javascript'],
 };
 
 // ---------- senhas e sessões ----------

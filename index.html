@@ -525,7 +525,21 @@ function trocarUser(){
   $$('#mbox [data-u]').forEach(x=>x.onclick=()=>{S.user=x.dataset.u;closeModal();go('dash');const n=notifs().length;toast(`Olá, ${me().nome.split(' ')[0]}!${n?` Você tem ${n} notificação(ões).`:''}`)});
 }
 
-let instEv=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e});
+let instEv=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;if(S.view==='dash')render()});
+window.addEventListener('appinstalled',()=>{instEv=null;try{localStorage.setItem('frota_inst','1')}catch(e){}toast('App instalado! Procure o ícone Logística Sportbay.');if(S.view==='dash')render()});
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+const instalado=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone||(()=>{try{return localStorage.getItem('frota_inst')==='1'}catch(e){return false}})();
+async function instalar(){
+  if(instEv){instEv.prompt();const c=await instEv.userChoice;instEv=null;closeModal();if(c.outcome!=='accepted')toast('Instalação cancelada.');return}
+  const ua=navigator.userAgent,ios=/iphone|ipad|ipod/i.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),and=/android/i.test(ua),edge=/Edg\//.test(ua),safari=/Safari/.test(ua)&&!/Chrome|CriOS|Edg/.test(ua);
+  const passos=ios?['Abra este endereço no <b>Safari</b>.','Toque em <b>Compartilhar</b> (quadrado com seta para cima).','Role e toque em <b>Adicionar à Tela de Início</b>, depois em <b>Adicionar</b>.']
+    :and?['Toque nos <b>⋮</b> (três pontos) no canto do Chrome.','Toque em <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>.','Confirme em <b>Instalar</b>. O ícone aparece na tela do celular.']
+    :safari?['No Safari do Mac, abra o menu <b>Arquivo</b>.','Clique em <b>Adicionar ao Dock</b>.']
+    :edge?['Clique nos <b>…</b> no canto do Edge.','Vá em <b>Aplicativos → Instalar este site como aplicativo</b>.','Clique em <b>Instalar</b>. O atalho vai para a área de trabalho e o menu Iniciar.']
+    :['Na barra de endereço do Chrome, clique no ícone de <b>instalar</b> (monitor com seta), à direita.','Ou clique nos <b>⋮</b> → <b>Transmitir, salvar e compartilhar</b> → <b>Instalar página como app</b>.','Clique em <b>Instalar</b>. O atalho vai para a área de trabalho e o menu Iniciar.'];
+  openModal(`<h2>Instalar o app <button class="x" onclick="closeModal()">×</button></h2><p class="sub" style="margin:0 0 10px">Assim o sistema abre direto pelo ícone, em tela cheia, como um aplicativo.</p><ol style="margin:0;padding-left:20px;line-height:1.7">${passos.map(x=>`<li>${x}</li>`).join('')}</ol>
+   <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn" id="iJa">Já instalei</button><button class="btn g" onclick="closeModal()">Entendi</button></div>`);
+  $('#iJa').onclick=()=>{try{localStorage.setItem('frota_inst','1')}catch(e){}closeModal();render()}}
 function maisMenu(items,naBarra){
   const pend=DB.res.filter(r=>r.status==='pendente').length,ck=pendCheck().length,m=me();
   const ios=/iphone|ipad|ipod/i.test(navigator.userAgent),stand=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
@@ -535,7 +549,7 @@ function maisMenu(items,naBarra){
   ${stand?'':`<div class="li" id="mInst"><span class="th" style="width:40px;height:40px;background:var(--g);color:var(--k)">${ic('dl',20)}</span><div class="tx"><b>Instalar na tela inicial</b><small>Abre como aplicativo, em tela cheia</small></div></div>`}
   </div>`);
   $('#mUser').onclick=trocarUser;
-  if($('#mInst'))$('#mInst').onclick=async()=>{if(instEv){instEv.prompt();await instEv.userChoice;instEv=null;closeModal()}else openModal(`<h2>Instalar o app <button class="x" onclick="closeModal()">×</button></h2>${ios?'<p>No Safari, toque em <b>Compartilhar</b> (quadrado com seta) e depois em <b>Adicionar à Tela de Início</b>.</p>':'<p>No Chrome, toque nos <b>⋮</b> (três pontos) e depois em <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>.</p>'}`)};
+  if($('#mInst'))$('#mInst').onclick=instalar;
 }
 // ============ modal ============
 function openModal(h){$('#mbox').innerHTML=h;$('#modal').classList.add('show')}
@@ -555,7 +569,9 @@ function vDash(){
   const k=(t,v,c,go,s,x='')=>`<div class="kpi ${c}" data-v="${go}" ${x}><small>${t}</small><b>${v}</b>${s?`<small style="font-weight:500;margin-top:2px">${s}</small>`:''}</div>`;
   const minhas=DB.res.filter(r=>ATIVAS.includes(r.status)&&(r.motorista===m.id||r.solicitante===m.id)&&r.retorno>=h).sort((a,b)=>dts(a).localeCompare(dts(b)));
   const resL=r=>`<div class="li" data-open="${r.id}"><div class="th">${ic('truck',18)}</div><div class="tx"><b>${esc(r.chamado)} · ${placas(r)}</b><small>${brc(r.saida)} ${r.horaSaida} → ${brc(r.retorno)} ${r.horaRetorno} · ${esc(U(r.motorista).nome)} · ${esc(r.destino)}<br>${evLista(r)}</small></div><div style="display:flex;flex-direction:column;gap:4px;align-items:flex-end">${prioChip(r.prioridade)}${chip(r.status)}</div></div>`;
-  return `<div class="kpis">
+  const instX=(()=>{try{return localStorage.getItem('frota_inst_x')==='1'}catch(e){return false}})();
+  const ban=instalado()||instX?'':`<div class="card" id="instBan" style="display:flex;gap:12px;align-items:center;background:#0b0d0c;color:#fff;border:0"><img src="icon-192.png?v=3" alt="" style="width:46px;height:46px;border-radius:12px;flex:none"><div style="flex:1;min-width:0"><b style="font-size:15px">Instale o app</b><div style="font-size:13px;color:#cfd6d2">Ícone na área de trabalho e na tela do celular, abrindo em tela cheia.</div></div><button class="btn g sm" onclick="instalar()">Instalar</button><button class="x" title="Agora não" style="color:#fff;background:#2a302d" onclick="try{localStorage.setItem('frota_inst_x','1')}catch(e){}document.getElementById('instBan').remove()">×</button></div>`;
+  return ban+`<div class="kpis">
     ${k('Agendamentos do dia',hoje.length,'k','agenda','','data-ag="1"')}
     ${k('Veículos disponíveis',n('Disponível'),'g','frota',`de ${DB.fleet.filter(f=>f.status!=='Inativo').length} ativos${n('Bloqueado')?` · ${n('Bloqueado')} bloqueado(s)`:''}`,'data-fs="Disponível"')}
     ${k('Em utilização',n('Em uso'),'k','frota','','data-fs="Em uso"')}
