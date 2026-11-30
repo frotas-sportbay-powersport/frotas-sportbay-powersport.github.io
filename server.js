@@ -65,6 +65,7 @@ async function init() {
   await pool.query(`create table if not exists app_state(id int primary key, rev int not null, data jsonb not null, atualizado timestamptz not null default now())`);
   await pool.query(`create table if not exists fotos(id text primary key, mime text not null, data bytea not null, criado timestamptz not null default now())`);
   await pool.query(`create table if not exists historico(id serial primary key, rev int not null, data jsonb not null, criado timestamptz not null default now())`);
+  await pool.query(`create table if not exists videos(id text primary key, mime text not null, data bytea not null, criado timestamptz not null default now())`);
   await pool.query(`create table if not exists credenciais(user_id text primary key, login text unique not null, salt text not null, hash text not null, trocar boolean not null default false, atualizado timestamptz not null default now())`);
   await pool.query(`create table if not exists sessoes(token text primary key, user_id text not null, criado timestamptz not null default now(), expira timestamptz not null)`);
   await pool.query(`delete from sessoes where expira<now()`);
@@ -184,6 +185,29 @@ async function handle(req, res) {
       const id = crypto.randomBytes(12).toString('hex');
       await pool.query('insert into fotos(id,mime,data) values($1,$2,$3)', [id, m[1], Buffer.from(m[2], 'base64')]);
       return send(res, 200, { url: '/api/foto/' + id });
+    }
+    if (p === '/api/video' && req.method === 'POST') {
+      const mime = String(req.headers['content-type'] || '').split(';')[0];
+      if (!/^video\/[a-z0-9.+-]+$/.test(mime)) return send(res, 400, { erro: 'vídeo inválido' });
+      const buf = await new Promise((ok, no) => { let size = 0; const parts = []; req.on('data', (c) => { size += c.length; if (size > 60 * 1024 * 1024) { no(Object.assign(new Error('Vídeo maior que 60 MB'), { status: 413 })); req.destroy(); } else parts.push(c); }); req.on('end', () => ok(Buffer.concat(parts))); req.on('error', no); });
+      if (!buf.length) return send(res, 400, { erro: 'vídeo vazio' });
+      const id = crypto.randomBytes(12).toString('hex');
+      await pool.query('insert into videos(id,mime,data) values($1,$2,$3)', [id, mime, buf]);
+      return send(res, 200, { url: '/api/video/' + id });
+    }
+    const vm = /^\/api\/video\/([a-f0-9]{24})$/.exec(p);
+    if (vm && req.method === 'GET') {
+      const r = await pool.query('select mime, data from videos where id=$1', [vm[1]]);
+      if (!r.rows[0]) return send(res, 404, { erro: 'vídeo não encontrado' });
+      const buf = r.rows[0].data, total = buf.length, rg = /bytes=(\d*)-(\d*)/.exec(req.headers.range || '');
+      if (rg) {
+        let ini = rg[1] ? +rg[1] : total - (+rg[2]), fim = rg[1] && rg[2] ? +rg[2] : total - 1;
+        if (ini < 0) ini = 0; if (fim >= total) fim = total - 1;
+        res.writeHead(206, { 'Content-Type': r.rows[0].mime, 'Content-Range': `bytes ${ini}-${fim}/${total}`, 'Accept-Ranges': 'bytes', 'Content-Length': fim - ini + 1, 'Cache-Control': 'private, max-age=31536000' });
+        return res.end(buf.subarray(ini, fim + 1));
+      }
+      res.writeHead(200, { 'Content-Type': r.rows[0].mime, 'Content-Length': total, 'Accept-Ranges': 'bytes', 'Cache-Control': 'private, max-age=31536000' });
+      return res.end(buf);
     }
     const fm = /^\/api\/foto\/([a-f0-9]{24})$/.exec(p);
     if (fm && req.method === 'GET') {
