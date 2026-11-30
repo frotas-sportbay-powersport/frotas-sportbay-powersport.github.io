@@ -7,7 +7,8 @@ const crypto = require('crypto');
 const { Pool } = require('pg');
 
 const PORT = process.env.PORT || 3000;
-const ACCESS_CODE = (process.env.ACCESS_CODE || '').trim();
+const ADMIN_PASSWORD = (process.env.ADMIN_PASSWORD || '').trim();
+const SESS_DIAS = 30;
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
   ssl: process.env.PGSSL === '1' ? { rejectUnauthorized: false } : false,
@@ -23,12 +24,29 @@ const STATIC = {
   '/icon-512.png': ['icon-512.png', 'image/png'],
 };
 
-const tokenFor = (code) => crypto.createHmac('sha256', 'sportbay-frota').update(code).digest('hex');
-function autorizado(req) {
-  if (!ACCESS_CODE) return true;
-  const c = Object.fromEntries((req.headers.cookie || '').split(';').map((x) => x.trim().split('=')));
-  return c.frota_acc === tokenFor(ACCESS_CODE);
+// ---------- senhas e sessões ----------
+const hashSenha = (senha, salt) => new Promise((ok, no) => crypto.scrypt(senha, salt, 64, (e, k) => (e ? no(e) : ok(k.toString('hex')))));
+async function confere(senha, salt, hash) { const h = await hashSenha(senha, salt); return crypto.timingSafeEqual(Buffer.from(h, 'hex'), Buffer.from(hash, 'hex')); }
+const cookies = (req) => Object.fromEntries((req.headers.cookie || '').split(';').map((x) => x.trim().split('=')).filter((x) => x[0]));
+const cookieSess = (req, tok, maxAge) => `frota_sess=${tok}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAge}${req.headers['x-forwarded-proto'] === 'https' ? '; Secure' : ''}`;
+async function sessao(req) {
+  const tok = cookies(req).frota_sess;
+  if (!tok || !/^[a-f0-9]{64}$/.test(tok)) return null;
+  const r = await pool.query('select user_id from sessoes where token=$1 and expira>now()', [tok]);
+  if (!r.rows[0]) return null;
+  await pool.query(`update sessoes set expira=now()+interval '${SESS_DIAS} days' where token=$1`, [tok]);
+  return r.rows[0].user_id;
 }
+async function dados() { const r = await pool.query('select data from app_state where id=1'); return r.rows[0] ? r.rows[0].data : null; }
+async function usuarioDb(id) { const d = await dados(); return d && (d.users || []).find((u) => u.id === id); }
+async function podeGerirUsuarios(id) {
+  if (id === 'admin') return true;
+  const d = await dados(); const u = d && (d.users || []).find((x) => x.id === id);
+  return !!(u && u.ativo && d.perm && d.perm[u.perfil] && d.perm[u.perfil].usuarios);
+}
+const limiteLogin = new Map();
+function bloqueado(chave) { const x = limiteLogin.get(chave); return x && x.n >= 8 && Date.now() - x.t < 10 * 60 * 1000; }
+function falhou(chave) { const x = limiteLogin.get(chave) || { n: 0, t: Date.now() }; if (Date.now() - x.t > 10 * 60 * 1000) { x.n = 0; x.t = Date.now(); } x.n++; limiteLogin.set(chave, x); }
 function send(res, code, obj, headers = {}) {
   const body = typeof obj === 'string' || Buffer.isBuffer(obj) ? obj : JSON.stringify(obj);
   res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...headers });
@@ -47,6 +65,15 @@ async function init() {
   await pool.query(`create table if not exists app_state(id int primary key, rev int not null, data jsonb not null, atualizado timestamptz not null default now())`);
   await pool.query(`create table if not exists fotos(id text primary key, mime text not null, data bytea not null, criado timestamptz not null default now())`);
   await pool.query(`create table if not exists historico(id serial primary key, rev int not null, data jsonb not null, criado timestamptz not null default now())`);
+  await pool.query(`create table if not exists credenciais(user_id text primary key, login text unique not null, salt text not null, hash text not null, trocar boolean not null default false, atualizado timestamptz not null default now())`);
+  await pool.query(`create table if not exists sessoes(token text primary key, user_id text not null, criado timestamptz not null default now(), expira timestamptz not null)`);
+  await pool.query(`delete from sessoes where expira<now()`);
+  const adm = await pool.query(`select 1 from credenciais where user_id='admin'`);
+  if (!adm.rows[0] && ADMIN_PASSWORD) {
+    const salt = crypto.randomBytes(16).toString('hex');
+    await pool.query(`insert into credenciais(user_id,login,salt,hash,trocar) values('admin','admin',$1,$2,true)`, [salt, await hashSenha(ADMIN_PASSWORD, salt)]);
+    console.log('Usuário admin criado.');
+  }
 }
 
 async function handle(req, res) {
@@ -65,13 +92,65 @@ async function handle(req, res) {
 
   if (p === '/api/login' && req.method === 'POST') {
     const b = await readBody(req, 10_000);
-    if (!ACCESS_CODE || String(b.code || '').trim() === ACCESS_CODE)
-      return send(res, 200, { ok: true }, { 'Set-Cookie': `frota_acc=${tokenFor(ACCESS_CODE)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=31536000${req.headers['x-forwarded-proto'] === 'https' ? '; Secure' : ''}` });
-    return send(res, 401, { erro: 'Código de acesso incorreto' });
+    const login = String(b.login || '').trim().toLowerCase(), senha = String(b.senha || '');
+    const ip = (req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
+    if (bloqueado(ip + '|' + login)) return send(res, 429, { erro: 'Muitas tentativas. Aguarde 10 minutos.' });
+    const r = await pool.query('select user_id, salt, hash, trocar from credenciais where lower(login)=$1', [login]);
+    const c = r.rows[0];
+    if (!c || !(await confere(senha, c.salt, c.hash))) { falhou(ip + '|' + login); return send(res, 401, { erro: 'Usuário ou senha incorretos.' }); }
+    if (c.user_id !== 'admin') { const u = await usuarioDb(c.user_id); if (!u || !u.ativo) return send(res, 403, { erro: 'Usuário inativo. Fale com o gerente.' }); }
+    const tok = crypto.randomBytes(32).toString('hex');
+    await pool.query(`insert into sessoes(token,user_id,expira) values($1,$2,now()+interval '${SESS_DIAS} days')`, [tok, c.user_id]);
+    limiteLogin.delete(ip + '|' + login);
+    return send(res, 200, { userId: c.user_id, trocar: c.trocar }, { 'Set-Cookie': cookieSess(req, tok, SESS_DIAS * 86400) });
+  }
+  if (p === '/api/logout' && req.method === 'POST') {
+    const tok = cookies(req).frota_sess;
+    if (tok) await pool.query('delete from sessoes where token=$1', [tok]);
+    return send(res, 200, { ok: true }, { 'Set-Cookie': cookieSess(req, '', 0) });
   }
 
   if (p.startsWith('/api/')) {
-    if (!autorizado(req)) return send(res, 401, { erro: 'acesso', precisaCodigo: true });
+    const uid = await sessao(req);
+    if (!uid) return send(res, 401, { erro: 'login' });
+
+    if (p === '/api/me' && req.method === 'GET') {
+      const r = await pool.query('select login, trocar from credenciais where user_id=$1', [uid]);
+      return send(res, 200, { userId: uid, login: r.rows[0] && r.rows[0].login, trocar: !!(r.rows[0] && r.rows[0].trocar) });
+    }
+    if (p === '/api/acessos' && req.method === 'GET') {
+      if (!(await podeGerirUsuarios(uid))) return send(res, 403, { erro: 'sem permissão' });
+      const r = await pool.query('select user_id, login, trocar from credenciais order by login');
+      return send(res, 200, r.rows);
+    }
+    if (p === '/api/senha' && req.method === 'POST') {
+      const b = await readBody(req, 10_000);
+      const alvo = String(b.userId || uid), nova = String(b.senha || '');
+      const proprio = alvo === uid;
+      if (nova.length < 6) return send(res, 400, { erro: 'A senha precisa ter pelo menos 6 caracteres.' });
+      const atual = (await pool.query('select login, salt, hash from credenciais where user_id=$1', [alvo])).rows[0];
+      if (proprio && !b.admin) {
+        if (!atual || !(await confere(String(b.senhaAtual || ''), atual.salt, atual.hash))) return send(res, 401, { erro: 'Senha atual incorreta.' });
+      } else if (!(await podeGerirUsuarios(uid))) return send(res, 403, { erro: 'Somente quem gerencia usuários pode definir senhas de outras pessoas.' });
+      if (alvo === 'admin' && uid !== 'admin') return send(res, 403, { erro: 'Somente o próprio administrador altera a senha do admin.' });
+      const login = alvo === 'admin' ? 'admin' : String(b.login || (atual && atual.login) || '').trim().toLowerCase();
+      if (!/^[a-z0-9._@-]{3,60}$/.test(login)) return send(res, 400, { erro: 'Usuário inválido: use de 3 a 60 letras minúsculas, números, ponto, hífen ou @.' });
+      const dup = await pool.query('select 1 from credenciais where lower(login)=$1 and user_id<>$2', [login, alvo]);
+      if (dup.rows[0]) return send(res, 409, { erro: 'Esse usuário de login já está em uso.' });
+      const salt = crypto.randomBytes(16).toString('hex');
+      await pool.query(`insert into credenciais(user_id,login,salt,hash,trocar,atualizado) values($1,$2,$3,$4,$5,now())
+        on conflict(user_id) do update set login=$2, salt=$3, hash=$4, trocar=$5, atualizado=now()`, [alvo, login, salt, await hashSenha(nova, salt), !proprio]);
+      if (!proprio) await pool.query('delete from sessoes where user_id=$1', [alvo]);
+      return send(res, 200, { ok: true, login });
+    }
+    if (p === '/api/acesso' && req.method === 'DELETE') {
+      const b = await readBody(req, 10_000);
+      if (!(await podeGerirUsuarios(uid))) return send(res, 403, { erro: 'sem permissão' });
+      if (b.userId === 'admin') return send(res, 400, { erro: 'O administrador não pode ser removido.' });
+      await pool.query('delete from credenciais where user_id=$1', [b.userId]);
+      await pool.query('delete from sessoes where user_id=$1', [b.userId]);
+      return send(res, 200, { ok: true });
+    }
 
     if (p === '/api/rev' && req.method === 'GET') {
       const r = await pool.query('select rev from app_state where id=1');

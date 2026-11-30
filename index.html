@@ -144,6 +144,11 @@ th{font-size:11px;color:var(--m);text-transform:uppercase;letter-spacing:.05em;f
 .dl{display:flex;justify-content:space-between;gap:14px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}.dl span{color:var(--m);flex:0 0 auto}.dl b{text-align:right;font-weight:600}
 .big img{max-width:100%;border-radius:12px;display:block;margin:auto}
 .prt{display:none}
+.gate{position:fixed;inset:0;background:radial-gradient(circle at 30% 20%,#1a221d,var(--k) 60%);z-index:70;display:grid;place-items:center;padding:20px}
+.gate .gb{background:#fff;border-radius:20px;padding:28px 24px;width:100%;max-width:390px;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+.gate .gl{display:block;height:34px;margin:0 auto 22px}
+.gate h2{margin:0 0 4px;font-size:21px}.gate p{margin:0 0 18px;color:var(--m);font-size:14px}
+.gate label.l{margin-top:12px}.gate .btn{width:100%;margin-top:18px;min-height:48px;font-size:16px}
 #bnav,.mt{display:none}
 .flt>summary{list-style:none;cursor:pointer;font-weight:600;display:none}
 .flt>summary::-webkit-details-marker{display:none}
@@ -334,9 +339,40 @@ function save(){try{localStorage.setItem(KS,JSON.stringify(S));if(!SRV.on)localS
 // ============ servidor (dados compartilhados) ============
 const SRV={on:false,rev:0,last:'',busy:false,pend:false,err:false,lock:false,t:null};
 async function api(m,u,b){const r=await fetch(u,{method:m,headers:b?{'Content-Type':'application/json'}:{},body:b?JSON.stringify(b):undefined,credentials:'same-origin'});let j=null;try{j=await r.json()}catch(e){}return {s:r.status,j}}
-function pedirCodigo(){return new Promise(ok=>{SRV.lock=true;openModal(`<h2>Acesso Sportbay</h2><p class="sub" style="margin:0 0 12px">Digite o código de acesso da empresa para entrar no sistema de frota.</p><input id="acc" type="password" autocomplete="current-password" placeholder="Código de acesso"><div id="accE" class="err"></div><div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn g" id="accOk">Entrar</button></div>`);
-  const entrar=async()=>{try{const r=await api('POST','/api/login',{code:$('#acc').value});if(r.s===200){SRV.lock=false;closeModal();ok()}else $('#accE').textContent='Código incorreto.'}catch(e){$('#accE').textContent='Sem conexão com o servidor.'}};
-  $('#accOk').onclick=entrar;$('#acc').onkeydown=e=>{if(e.key==='Enter')entrar()};$('#acc').focus()})}
+function gate(html){let g=$('#gate');if(!g){g=document.createElement('div');g.id='gate';g.className='gate';document.body.appendChild(g)}g.innerHTML=`<div><img class="gl" src="logo.png" alt="Sportbay"><div class="gb">${html}</div></div>`;return g}
+function fechaGate(){const g=$('#gate');if(g)g.remove()}
+function telaLogin(msg){return new Promise(ok=>{
+  gate(`<h2>Entrar</h2><p>Sistema de Gestão de Frota — Sportbay Powersports</p>
+  <form id="gF"><label class="l">Usuário</label><input name="u" autocomplete="username" autocapitalize="none" required>
+  <label class="l">Senha</label><input name="s" type="password" autocomplete="current-password" required>
+  <div class="err" id="gE">${esc(msg||'')}</div><button class="btn g">Entrar</button></form>`);
+  $('#gF u, #gF [name=u]').focus();
+  $('#gF').onsubmit=async e=>{e.preventDefault();const f=e.target,bt=f.querySelector('button');bt.disabled=true;$('#gE').textContent='';
+    try{const r=await api('POST','/api/login',{login:f.u.value,senha:f.s.value});
+      if(r.s===200){ok({userId:r.j.userId,trocar:r.j.trocar,senha:f.s.value})}else $('#gE').textContent=(r.j&&r.j.erro)||'Não foi possível entrar.'}
+    catch(x){$('#gE').textContent='Sem conexão com o servidor.'}bt.disabled=false};
+})}
+function telaTrocar(atual,primeiro){return new Promise(ok=>{
+  gate(`<h2>${primeiro?'Crie sua senha':'Alterar senha'}</h2><p>${primeiro?'Este é seu primeiro acesso (ou sua senha foi redefinida). Crie uma senha pessoal para continuar.':'Digite a senha atual e a nova senha.'}</p>
+  <form id="tF">${atual?'':'<label class="l">Senha atual</label><input name="a" type="password" autocomplete="current-password" required>'}
+  <label class="l">Nova senha (mínimo 6 caracteres)</label><input name="n" type="password" autocomplete="new-password" minlength="6" required>
+  <label class="l">Repita a nova senha</label><input name="c" type="password" autocomplete="new-password" minlength="6" required>
+  <div class="err" id="tE"></div><button class="btn g">Salvar senha</button>${primeiro?'':'<button type="button" class="btn" id="tX" style="margin-top:8px">Cancelar</button>'}</form>`);
+  if($('#tX'))$('#tX').onclick=()=>{fechaGate();ok(false)};
+  $('#tF').onsubmit=async e=>{e.preventDefault();const f=e.target;
+    if(f.n.value!==f.c.value)return $('#tE').textContent='As senhas não conferem.';
+    if(atual&&f.n.value===atual)return $('#tE').textContent='A nova senha precisa ser diferente da atual.';
+    const r=await api('POST','/api/senha',{senha:f.n.value,senhaAtual:atual||f.a.value});
+    if(r.s===200){fechaGate();toast('Senha salva com sucesso.');ok(true)}else $('#tE').textContent=(r.j&&r.j.erro)||'Não foi possível salvar.'};
+})}
+function garanteAdmin(){if(!DB.users.find(u=>u.id==='admin'))DB.users.unshift({id:'admin',nome:'Administrador',perfil:'gerente',email:'',cnh:'',ativo:true})}
+function minhaConta(){const m=me();
+  openModal(`<h2>Minha conta <button class="x" onclick="closeModal()">×</button></h2>
+  <div class="li" style="cursor:default"><span class="av">${ini(m.nome)}</span><div class="tx"><b>${esc(m.nome)}</b><small>${PERFIS[m.perfil]}${SRV.login?' · usuário: '+esc(SRV.login):''}</small></div></div>
+  <div class="row" style="margin-top:16px"><button class="btn" id="mcS">Alterar minha senha</button><button class="btn ro" id="mcX">Sair</button></div>`);
+  $('#mcS').onclick=async()=>{closeModal();await telaTrocar('',false)};
+  $('#mcX').onclick=async()=>{await api('POST','/api/logout').catch(()=>{});location.reload()};
+}
 async function enviar(force){
   if(!SRV.on)return;const txt=JSON.stringify(DB);if(!force&&txt===SRV.last)return;
   if(SRV.busy){SRV.pend=true;return}SRV.busy=true;
@@ -355,12 +391,18 @@ async function puxar(){
 async function guardaFoto(d){if(!SRV.on)return d;const r=await api('POST','/api/foto',{data:d});if(r.s===200)return r.j.url;throw new Error('foto')}
 async function iniciar(){
   if(/^https?:$/.test(location.protocol)&&!/github\.io$/.test(location.hostname)){
-    try{let r=await api('GET','/api/db');
-      if(r.s===401){await pedirCodigo();r=await api('GET','/api/db')}
-      if(r.s===200){SRV.on=true;if(r.j.data){DB=migrate(r.j.data);SRV.rev=r.j.rev;SRV.last=JSON.stringify(DB)}else{SRV.rev=0;await enviar(true)}}
+    try{let me0=await api('GET','/api/me');
+      if(me0.s===401){const lg=await telaLogin();if(lg.trocar)await telaTrocar(lg.senha,true);fechaGate();me0=await api('GET','/api/me')}
+      else if(me0.s===200&&me0.j.trocar){await telaTrocar('',true);fechaGate()}
+      if(me0.s===200){SRV.on=true;SRV.uid=me0.j.userId;SRV.login=me0.j.login;
+        const r=await api('GET','/api/db');
+        if(r.j&&r.j.data){DB=migrate(r.j.data);SRV.rev=r.j.rev}else SRV.rev=0;
+        const antes=JSON.stringify(DB);garanteAdmin();S.user=SRV.uid;
+        if(!r.j||!r.j.data||JSON.stringify(DB)!==antes){await enviar(true)}else SRV.last=JSON.stringify(DB);
+        if(!DB.users.find(u=>u.id===S.user&&u.ativo)){await api('POST','/api/logout');return location.reload()}}
     }catch(e){}
   }
-  if(!DB.users.find(u=>u.id===S.user&&u.ativo))S.user=(DB.users.find(u=>u.perfil==='gerente'&&u.ativo)||DB.users[0]).id;
+  if(!SRV.on&&!DB.users.find(u=>u.id===S.user&&u.ativo))S.user=(DB.users.find(u=>u.perfil==='gerente'&&u.ativo)||DB.users[0]).id;
   render();
   if(SRV.on){setInterval(puxar,10000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)puxar()})}
 }
@@ -438,6 +480,7 @@ $('#ubtn').onclick=trocarUser;
 $('#bell').onclick=()=>{const n=notifs();DB.seen[me().id]=Date.now();
   openModal(`<h2>Notificações <button class="x" onclick="closeModal()">×</button></h2>${n.length?n.map(a=>`<div class="al ${a.c}" ${a.res?`data-open="${a.res}"`:a.veh?`data-veh="${a.veh}"`:''}>${ic(a.c==='g'?'check':'warn',18)}<span>${esc(a.txt)}</span></div>`).join(''):'<div class="empty">Nenhuma notificação.</div>'}`);render()};
 function trocarUser(){
+  if(SRV.on)return minhaConta();
   openModal(`<h2>Entrar como <button class="x" onclick="closeModal()">×</button></h2><p class="sub" style="margin:0 0 12px">Escolha o usuário. Cada perfil vê e executa somente as funções autorizadas.</p>
   ${Object.keys(PERFIS).map(p=>{const us=DB.users.filter(u=>u.perfil===p&&u.ativo);return us.length?`<h3 style="font-size:12px;color:var(--m);text-transform:uppercase;letter-spacing:.05em;margin:14px 0 6px">${PERFIS[p]}</h3>`+us.map(u=>`<div class="li" data-u="${u.id}"><span class="av">${ini(u.nome)}</span><div class="tx"><b>${esc(u.nome)}</b><small>${esc(u.email||'')}</small></div>${u.id===S.user?'<span class="chip g">Atual</span>':''}</div>`).join(''):''}).join('')}`);
   $$('#mbox [data-u]').forEach(x=>x.onclick=()=>{S.user=x.dataset.u;closeModal();go('dash');const n=notifs().length;toast(`Olá, ${me().nome.split(' ')[0]}!${n?` Você tem ${n} notificação(ões).`:''}`)});
@@ -448,7 +491,7 @@ function maisMenu(items,naBarra){
   const pend=DB.res.filter(r=>r.status==='pendente').length,ck=pendCheck().length,m=me();
   const ios=/iphone|ipad|ipod/i.test(navigator.userAgent),stand=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
   openModal(`<h2>Menu <button class="x" onclick="closeModal()">×</button></h2><div class="sheet">
-  <div class="li" id="mUser"><span class="av">${ini(m.nome)}</span><div class="tx"><b>${esc(m.nome)}</b><small>${PERFIS[m.perfil]} · toque para trocar de usuário</small></div></div>
+  <div class="li" id="mUser"><span class="av">${ini(m.nome)}</span><div class="tx"><b>${esc(m.nome)}</b><small>${PERFIS[m.perfil]} · ${SRV.on?'minha conta e sair':'toque para trocar de usuário'}</small></div></div>
   ${items.filter(x=>!naBarra.includes(x[0])).map(([k,n,i])=>`<div class="li" data-v="${k}"><span class="th" style="width:40px;height:40px;background:#f2f4f3;color:var(--t)">${ic(i,20)}</span><div class="tx"><b>${n}</b></div>${k==='aprov'&&pend?`<span class="chip o">${pend}</span>`:k==='check'&&ck?`<span class="chip o">${ck}</span>`:''}</div>`).join('')}
   ${stand?'':`<div class="li" id="mInst"><span class="th" style="width:40px;height:40px;background:var(--g);color:var(--k)">${ic('dl',20)}</span><div class="tx"><b>Instalar na tela inicial</b><small>Abre como aplicativo, em tela cheia</small></div></div>`}
   </div>`);
@@ -779,8 +822,9 @@ function formVeic(f){
 // ============ USUÁRIOS ============
 function vUsers(){
   return `<div class="card"><h2>Usuários <button class="btn g sm" id="uNovo">${ic('add',16)} Novo usuário</button></h2>
-  <div class="tw"><table class="cards"><tr><th>Nome</th><th>Perfil</th><th>E-mail</th><th>CNH</th><th>Situação</th><th></th></tr>
-  ${DB.users.map(u=>`<tr><td data-l="Nome"><div class="row" style="flex-wrap:nowrap"><span class="av" style="width:30px;height:30px;font-size:11px">${ini(u.nome)}</span><b>${esc(u.nome)}</b></div></td><td data-l="Perfil">${PERFIS[u.perfil]}</td><td data-l="E-mail">${esc(u.email)||'—'}</td><td data-l="CNH">${esc(u.cnh)||'—'}</td><td data-l="Situação"><span class="chip ${u.ativo?'g':''}">${u.ativo?'Ativo':'Inativo'}</span></td><td><button class="btn sm" data-ue="${u.id}">Editar</button></td></tr>`).join('')}</table></div></div>`;
+  ${SRV.on?'<p class="sub">Use <b>Acesso</b> para criar o usuário e a senha temporária de cada pessoa. No primeiro login ela cria a própria senha.</p>':''}
+  <div class="tw"><table class="cards"><tr><th>Nome</th><th>Perfil</th><th>E-mail</th><th>CNH</th><th>Situação</th>${SRV.on?'<th>Login</th>':''}<th></th></tr>
+  ${DB.users.map(u=>`<tr><td data-l="Nome"><div class="row" style="flex-wrap:nowrap"><span class="av" style="width:30px;height:30px;font-size:11px">${ini(u.nome)}</span><b>${esc(u.nome)}</b></div></td><td data-l="Perfil">${PERFIS[u.perfil]}</td><td data-l="E-mail">${esc(u.email)||'—'}</td><td data-l="CNH">${esc(u.cnh)||'—'}</td><td data-l="Situação"><span class="chip ${u.ativo?'g':''}">${u.ativo?'Ativo':'Inativo'}</span></td>${SRV.on?`<td data-l="Login">${SRV.acessos?(SRV.acessos[u.id]?`<b>${esc(SRV.acessos[u.id].login)}</b>${SRV.acessos[u.id].trocar?' <span class="chip o">senha temporária</span>':''}`:'<span class="chip">sem acesso</span>'):'…'}</td>`:''}<td><div class="row" style="flex-wrap:nowrap;justify-content:flex-end">${SRV.on&&u.id!=='admin'?`<button class="btn sm" data-ua="${u.id}">Acesso</button>`:''}${u.id!=='admin'?`<button class="btn sm" data-ue="${u.id}">Editar</button>`:'<span class="chip k">Administrador do sistema</span>'}</div></td></tr>`).join('')}</table></div></div>`;
 }
 function bUsers(){
   const form=u=>{const nv=!u;u=u||{nome:'',perfil:'motorista',email:'',cnh:'',ativo:true};
@@ -792,10 +836,38 @@ function bUsers(){
     <div id="uErr" class="err"></div><div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn g">Salvar</button></div></form>`);
     $('#fU').onsubmit=e=>{e.preventDefault();const d=new FormData(e.target);const o={nome:d.get('nome').trim(),email:d.get('email').trim(),perfil:d.get('perfil'),cnh:d.get('cnh').trim(),ativo:d.get('ativo')==='1'};
       if(!nv&&u.id===S.user&&(!o.ativo||(o.perfil!=='gerente'&&!DB.users.some(x=>x.id!==u.id&&x.perfil==='gerente'&&x.ativo))))return $('#uErr').textContent='Mantenha ao menos um Gerente ativo no sistema.';
-      if(nv){DB.users.push({id:uid('u'),...o});log(`Cadastrou o usuário ${o.nome}`)}else{Object.assign(DB.users.find(x=>x.id===u.id),o);log(`Atualizou o usuário ${o.nome}`)}closeModal();render();toast('Usuário salvo')}};
+      if(nv){const nu={id:uid('u'),...o};DB.users.push(nu);log(`Cadastrou o usuário ${o.nome}`);if(SRV.on){closeModal();render();return formAcesso(nu)}}else{Object.assign(DB.users.find(x=>x.id===u.id),o);log(`Atualizou o usuário ${o.nome}`)}closeModal();render();toast('Usuário salvo')}};
   $('#uNovo').onclick=()=>form();$$('[data-ue]').forEach(b=>b.onclick=()=>form(DB.users.find(u=>u.id===b.dataset.ue)));
+  if(SRV.on&&!SRV.acessos)api('GET','/api/acessos').then(r=>{if(r.s===200){SRV.acessos=Object.fromEntries(r.j.map(x=>[x.user_id,x]));if(S.view==='users')render()}});
+  $$('[data-ua]').forEach(b=>b.onclick=()=>formAcesso(DB.users.find(u=>u.id===b.dataset.ua)));
 }
 
+function senhaAleatoria(){const c='abcdefghjkmnpqrstuvwxyz23456789';let s='';const a=crypto.getRandomValues(new Uint8Array(8));a.forEach(x=>s+=c[x%c.length]);return s.slice(0,4)+'-'+s.slice(4)}
+function formAcesso(u){
+  const ac=(SRV.acessos||{})[u.id],sug=ac?ac.login:((u.email||'').split('@')[0]||u.nome.split(' ')[0]).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9._-]/g,'');
+  const tmp=senhaAleatoria();
+  openModal(`<h2>Acesso de ${esc(u.nome)} <button class="x" onclick="closeModal()">×</button></h2>
+  <p class="sub" style="margin:0 0 12px">${ac?'Redefinir a senha cria uma senha temporária. A pessoa será desconectada e criará uma nova senha no próximo login.':'Crie o usuário e uma senha temporária. No primeiro login a pessoa cria a própria senha.'}</p>
+  <form id="fA"><label class="l">Usuário de login</label><input name="login" required value="${esc(sug)}" autocapitalize="none">
+  <label class="l" style="margin-top:12px">Senha temporária</label><div class="row" style="flex-wrap:nowrap"><input name="senha" required minlength="6" value="${tmp}"><button type="button" class="btn sm" id="aG">Gerar</button></div>
+  <div class="err" id="aE"></div>
+  <div class="row" style="justify-content:flex-end;margin-top:14px">${ac?'<button type="button" class="btn ro" id="aD">Remover acesso</button><span class="sp"></span>':''}<button class="btn g">${ac?'Redefinir senha':'Criar acesso'}</button></div></form>`);
+  $('#aG').onclick=()=>{$('#fA').senha.value=senhaAleatoria()};
+  if($('#aD'))$('#aD').onclick=()=>confirmar(`Remover o acesso de <b>${esc(u.nome)}</b>? Ele não conseguirá mais entrar no sistema.`,async()=>{const r=await api('DELETE','/api/acesso',{userId:u.id});if(r.s===200){delete SRV.acessos[u.id];log(`Removeu o acesso de ${u.nome}`);render();toast('Acesso removido')}else toast((r.j&&r.j.erro)||'Erro','r')},'Remover','r');
+  $('#fA').onsubmit=async e=>{e.preventDefault();const f=e.target,login=f.login.value.trim().toLowerCase(),senha=f.senha.value;
+    const r=await api('POST','/api/senha',{userId:u.id,login,senha});
+    if(r.s!==200)return $('#aE').textContent=(r.j&&r.j.erro)||'Não foi possível salvar.';
+    SRV.acessos=SRV.acessos||{};SRV.acessos[u.id]={user_id:u.id,login:r.j.login,trocar:true};log(`${ac?'Redefiniu a senha':'Criou o acesso'} de ${u.nome}`);
+    openModal(`<h2>Acesso pronto ✅ <button class="x" onclick="closeModal()">×</button></h2><p>Envie para <b>${esc(u.nome)}</b>:</p>
+    <div class="info" id="aTxt" style="color:var(--t);white-space:pre-line">Sistema de Frota Sportbay
+Endereço: ${location.origin}
+Usuário: ${esc(r.j.login)}
+Senha temporária: ${esc(senha)}
+No primeiro acesso você vai criar sua própria senha.</div>
+    <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn g" id="aC">Copiar mensagem</button></div>`);
+    $('#aC').onclick=()=>{navigator.clipboard.writeText($('#aTxt').innerText).then(()=>toast('Mensagem copiada')).catch(()=>toast('Selecione o texto e copie manualmente.','r'))};
+    render()};
+}
 // ============ RELATÓRIOS ============
 function relDados(){
   const de=S.relDe,at=S.relAte,inP=d=>d>=de&&d<=at;
