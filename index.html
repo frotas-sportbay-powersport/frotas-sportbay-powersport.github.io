@@ -15,7 +15,7 @@
 <title>Sistema de Gestão de Frota — Sportbay Powersports</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" defer></script>
 <style>
-:root{--k:#0b0d0c;--k2:#141816;--k3:#1f2521;--g:#2fe043;--gd:#16a02a;--gs:#e8fbea;--bg:#f2f4f3;--w:#fff;--line:#e2e6e3;--t:#121714;--m:#6b756f;--o:#ef8a00;--os:#fff3e0;--r:#e03b31;--rs:#fdecea;--sb:240px}
+:root{--k:#0b0d0c;--k2:#141816;--k3:#1f2521;--g:#2fe043;--gd:#16a02a;--gs:#e8fbea;--bg:#f2f4f3;--w:#fff;--line:#e2e6e3;--t:#121714;--m:#4d5751;--o:#ef8a00;--os:#fff3e0;--r:#e03b31;--rs:#fdecea;--sb:240px}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--t);font-size:15px;-webkit-tap-highlight-color:transparent}
@@ -80,7 +80,14 @@ input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:var(--gd)}
 .al{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:10px;margin-bottom:8px;font-size:14px;cursor:pointer}
 .al.o{background:var(--os);color:#8a4b00}.al.r{background:var(--rs);color:#9b1c14}.al.g{background:var(--gs);color:#0f6b1e}
 .info{background:#f6f8f7;border:1px solid var(--line);border-radius:10px;padding:10px 12px;color:var(--m);font-size:14px}
-.empty{padding:26px;text-align:center;color:var(--m)}
+.empty{padding:12px 10px;text-align:center;color:var(--m);font-size:13.5px}
+.imp{display:block;color:var(--r);font-size:12.5px;font-weight:600;margin-top:2px}.imp.iw{color:var(--o)}
+.fl{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;padding:10px 4px;border-bottom:1px solid var(--line);cursor:pointer}.fl:last-child{border-bottom:0}.fl:hover{background:#f7f9f8}
+.fl b{font-size:15px;width:96px;flex:none}.fl .md{flex:1;min-width:0;color:var(--t);font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fl .imp{flex-basis:100%;margin:0;padding-left:108px}@media(max-width:600px){.fl .imp{padding-left:0}}
+.box{border:1px solid var(--line);border-radius:12px;padding:12px;background:#fafbfa}.box>.l{margin-top:0;font-size:14px;color:var(--t)}
+.big{font-size:16px;font-weight:700;color:var(--t)}
+.nx{display:inline-flex;gap:6px;align-items:center;font-size:13px;font-weight:700;color:var(--gd);background:var(--gs);border-radius:8px;padding:4px 8px;margin-top:6px}.nx.o{color:#9a5800;background:var(--os)}.nx.m{color:var(--m);background:#eef1ef}
+.ok2{color:var(--gd);font-weight:700}.ci.dis{opacity:.55;cursor:not-allowed}
 table{width:100%;border-collapse:collapse;font-size:14px}
 th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
 th{font-size:11px;color:var(--m);text-transform:uppercase;letter-spacing:.05em;font-weight:700}
@@ -192,7 +199,7 @@ th{font-size:11px;color:var(--m);text-transform:uppercase;letter-spacing:.05em;f
   .btn{min-height:44px}
   .row>.btn{flex:1 1 auto}
   .row>.btn.sm{flex:0 0 auto}
-  .wk{grid-template-columns:1fr}.dy{min-height:0}.dy.vz{display:none}
+  .wk{grid-template-columns:1fr}.dy{min-height:0}.dy.vz{padding:6px 8px}.dy.vz h4{margin:0}
   .bar{font-size:14px;padding:10px 12px}
   .mes>div{min-height:62px;padding:4px}.mes .ce{font-size:0;height:6px;padding:0;margin-top:3px}
   table.cards,table.cards tbody,table.cards tr,table.cards td{display:block;width:100%}
@@ -255,7 +262,7 @@ function toast(m,c){const t=$('#toast');t.textContent=m;t.className='toast show 
 const I={grid:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
 cal:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
 plus:'<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',
-add:'<path d="M12 5v14M5 12h14"/>',
+pin:'<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>',add:'<path d="M12 5v14M5 12h14"/>',
 check:'<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>',
 clip:'<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M9 14l2 2 4-4"/>',
 truck:'<path d="M1 4h14v12H1zM15 9h4l4 4v3h-8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/>',
@@ -279,7 +286,7 @@ const PERM_PADRAO={gerente:P(...Object.keys(ACOES)),
  motorista:P('dashboard','agenda','checklist','ver_frota'),
  solicitante:P('dashboard','agenda','criar')};
 const ST={pendente:['Pendente','o'],aprovada:['Aprovada','g'],em_uso:['Em uso','k'],concluida:['Concluída','m'],reprovada:['Reprovada','r'],cancelada:['Cancelada','r']};
-const VST={'Disponível':'g','Em uso':'k','Manutenção':'o','Inativo':'m'};
+const VST={'Disponível':'g','Bloqueado':'r','Em uso':'k','Manutenção':'o','Inativo':'m'};
 const ATIVAS=['pendente','aprovada','em_uso'];
 const CK={'Condições externas':['Lataria sem avarias novas','Vidros e para-brisa','Retrovisores','Faróis, lanternas e setas','Engate / pino rei travado'],
  'Condições internas':['Bancos e forração','Painel sem luzes de alerta','Limpeza interna','Cintos de segurança','Documento (CRLV) no veículo'],
@@ -438,7 +445,16 @@ const vchip=s=>`<span class="chip ${VST[s]||'m'}">${s}</span>`;
 const placas=r=>!r.tracao?'<i style="color:var(--o);font-style:normal">Veículo a definir</i>':esc(F(r.tracao).placa)+(r.apoios.length?' + '+r.apoios.map(a=>esc(F(a).placa)).join(', '):'');
 function log(txt,r){const e={q:Date.now(),u:me().nome,txt};DB.log.unshift(e);DB.log.length=Math.min(DB.log.length,400);if(r)r.hist.push(e)}
 function proxChamado(){return 'CH-'+(Math.max(1000,DB.seq||0,...DB.res.map(r=>+String(r.chamado).replace(/\D/g,'')||0))+1)}
-function vStatus(f){if(f.status!=='Disponível')return f.status;return DB.res.some(r=>r.status==='em_uso'&&(r.tracao===f.id||r.apoios.includes(f.id)))?'Em uso':'Disponível'}
+const haDias=d=>{const n=Math.round((parse(TODAY())-parse(d))/864e5);return n===1?'1 dia':n+' dias'};
+function impedimentos(f,ate){const h=TODAY(),b=(DB.cfg&&DB.cfg.bloq)||{doc:true,rev:false},o=[];
+  if(f.status==='Manutenção')o.push({bl:true,txt:'Em manutenção'});
+  if(f.status==='Inativo')o.push({bl:true,txt:'Veículo inativo'});
+  (f.docs||[]).forEach(d=>{if(!d.venc)return;if(d.venc<h)o.push({bl:!!b.doc,txt:`${d.tipo} vencido há ${haDias(d.venc)}`});else if(ate&&d.venc<ate)o.push({bl:!!b.doc,txt:`${d.tipo} vence em ${br(d.venc)}, antes do retorno`})});
+  if((f.prevData&&f.prevData<h)||(f.prevKm&&f.km!==''&&+f.km>=+f.prevKm))o.push({bl:!!b.rev,txt:'Revisão preventiva atrasada'});
+  return o}
+const bloqueios=(f,ate)=>impedimentos(f,ate).filter(x=>x.bl);
+const impTxt=(f,ate)=>{const i=impedimentos(f,ate).filter(x=>!/^(Em manutenção|Veículo inativo)$/.test(x.txt));return i.length?`<span class="imp ${i.some(x=>x.bl)?'':'iw'}">${i.some(x=>x.bl)?'⛔ ':'⚠ '}${i.map(x=>esc(x.txt)).join(' · ')}${i.some(x=>x.bl)?' — bloqueia novos agendamentos':''}</span>`:''};
+function vStatus(f){if(f.status!=='Disponível')return f.status;if(bloqueios(f).length)return 'Bloqueado';return DB.res.some(r=>r.status==='em_uso'&&(r.tracao===f.id||r.apoios.includes(f.id)))?'Em uso':'Disponível'}
 const evNome=id=>(DB.eventos.find(e=>e.id===id)||{nome:'Evento'}).nome;
 const evLista=r=>(r.eventos||[]).map(e=>esc(evNome(e.eid))).join(', ')||'—';
 async function guardaVideo(file){const r=await fetch('/api/video',{method:'POST',headers:{'Content-Type':file.type||'video/mp4'},body:file,credentials:'same-origin'});if(r.status!==200)throw new Error('video');return (await r.json()).url}
@@ -449,12 +465,12 @@ function kmRodado(r){if(r.kmSaida!==undefined&&r.kmRetorno!==undefined)return +r
 function alertas(){
   const a=[],h=TODAY(),lim=iso(addDays(new Date(),30));
   DB.fleet.forEach(f=>{
-    f.docs.forEach(d=>{if(!d.venc)return;if(d.venc<h)a.push({c:'r',txt:`${f.placa}: ${d.tipo} vencido desde ${br(d.venc)}`,veh:f.id});else if(d.venc<=lim)a.push({c:'o',txt:`${f.placa}: ${d.tipo} vence em ${br(d.venc)}`,veh:f.id})});
-    if(f.prevData&&f.prevData<=lim)a.push({c:f.prevData<h?'r':'o',txt:`${f.placa}: revisão preventiva ${f.prevData<h?'atrasada desde':'prevista para'} ${br(f.prevData)}`,veh:f.id});
+    f.docs.forEach(d=>{if(!d.venc)return;if(d.venc<h)a.push({c:'r',txt:`${f.placa}: ${d.tipo} — vencido há ${haDias(d.venc)}${((DB.cfg&&DB.cfg.bloq)||{doc:true}).doc?' (bloqueia novos agendamentos)':''}`,veh:f.id,ord:d.venc});else if(d.venc<=lim)a.push({c:'o',txt:`${f.placa}: ${d.tipo} vence em ${br(d.venc)}`,veh:f.id})});
+    if(f.prevData&&f.prevData<=lim)a.push({c:f.prevData<h?'r':'o',txt:f.prevData<h?`${f.placa}: revisão preventiva — atrasada há ${haDias(f.prevData)}`:`${f.placa}: revisão preventiva prevista para ${br(f.prevData)}`,veh:f.id,ord:f.prevData});
     if(f.prevKm&&f.km!==''&&+f.km>=+f.prevKm-1000)a.push({c:+f.km>=+f.prevKm?'r':'o',txt:`${f.placa}: revisão por quilometragem (${km(f.km)} de ${km(f.prevKm)})`,veh:f.id});
   });
   atrasados().forEach(r=>a.push({c:'r',txt:`${r.chamado}: ${r.status==='aprovada'?'saída atrasada (nenhum evento iniciado)':'retorno atrasado'} — ${F(r.tracao).placa}`,res:r.id}));
-  return a;
+  const pr={r:0,o:1,g:2};return a.sort((x,y)=>(pr[x.c]-pr[y.c])||String(x.ord||'').localeCompare(String(y.ord||'')));
 }
 function notifs(){const m=me(),seen=DB.seen[m.id]||0,n=[];
   if(can('aprovar'))DB.res.filter(r=>r.status==='pendente'&&r.criado>seen).forEach(r=>n.push({c:'o',txt:`Nova solicitação ${r.chamado} — ${U(r.solicitante).nome}`,res:r.id}));
@@ -492,7 +508,8 @@ function render(){
   save();
 }
 document.addEventListener('click',e=>{
-  const v=e.target.closest('[data-v]');if(v){go(v.dataset.v);return}
+  const nv=e.target.closest('[data-novo]');if(nv){e.stopPropagation();S.novaData=nv.dataset.novo;go('nova');return}
+  const v=e.target.closest('[data-v]');if(v){const d=v.dataset;if(d.fs!==undefined){S.frS=d.fs;S.frT=''}if(d.ag){S.agMode='dia';S.agData=TODAY()}go(d.v);return}
   const o=e.target.closest('[data-open]');if(o){detalhe(o.dataset.open);return}
   const h=e.target.closest('[data-veh]');if(h){closeModal();S.veh=h.dataset.veh;go('frota',1);return}
   const p=e.target.closest('[data-pic]');if(p){foto(p.dataset.pic);return}
@@ -535,52 +552,50 @@ function vDash(){
   const hoje=DB.res.filter(r=>ATIVAS.includes(r.status)&&r.saida<=h&&r.retorno>=h).sort((a,b)=>dts(a).localeCompare(dts(b)));
   const vs=DB.fleet.map(vStatus),n=s=>vs.filter(x=>x===s).length;
   const pend=DB.res.filter(r=>r.status==='pendente').length,atr=atrasados().length,al=alertas();
-  const k=(t,v,c,go,s)=>`<div class="kpi ${c}" data-v="${go}"><small>${t}</small><b>${v}</b>${s?`<small style="font-weight:500;margin-top:2px">${s}</small>`:''}</div>`;
+  const k=(t,v,c,go,s,x='')=>`<div class="kpi ${c}" data-v="${go}" ${x}><small>${t}</small><b>${v}</b>${s?`<small style="font-weight:500;margin-top:2px">${s}</small>`:''}</div>`;
   const minhas=DB.res.filter(r=>ATIVAS.includes(r.status)&&(r.motorista===m.id||r.solicitante===m.id)&&r.retorno>=h).sort((a,b)=>dts(a).localeCompare(dts(b)));
   const resL=r=>`<div class="li" data-open="${r.id}"><div class="th">${ic('truck',18)}</div><div class="tx"><b>${esc(r.chamado)} · ${placas(r)}</b><small>${brc(r.saida)} ${r.horaSaida} → ${brc(r.retorno)} ${r.horaRetorno} · ${esc(U(r.motorista).nome)} · ${esc(r.destino)}<br>${evLista(r)}</small></div><div style="display:flex;flex-direction:column;gap:4px;align-items:flex-end">${prioChip(r.prioridade)}${chip(r.status)}</div></div>`;
   return `<div class="kpis">
-    ${k('Reservas do dia',hoje.length,'k','agenda')}
-    ${k('Veículos disponíveis',n('Disponível'),'g','frota',`de ${DB.fleet.filter(f=>f.status!=='Inativo').length} ativos`)}
-    ${k('Em utilização',n('Em uso'),'k','frota')}
-    ${k('Em manutenção',n('Manutenção'),'o','frota')}
+    ${k('Agendamentos do dia',hoje.length,'k','agenda','','data-ag="1"')}
+    ${k('Veículos disponíveis',n('Disponível'),'g','frota',`de ${DB.fleet.filter(f=>f.status!=='Inativo').length} ativos${n('Bloqueado')?` · ${n('Bloqueado')} bloqueado(s)`:''}`,'data-fs="Disponível"')}
+    ${k('Em utilização',n('Em uso'),'k','frota','','data-fs="Em uso"')}
+    ${k('Em manutenção',n('Manutenção'),'o','frota','','data-fs="Manutenção"')}
     ${k('Aprovações pendentes',pend,pend?'o':'','aprov')}
     ${k('Checklists atrasados',atr,atr?'r':'','check')}
   </div>
   ${['motorista','solicitante'].includes(m.perfil)?`<div class="card"><h2>Minhas próximas reservas</h2>${minhas.map(resL).join('')||'<div class="empty">Nenhuma reserva futura.</div>'}</div>`:''}
   <div class="g2">
     <div class="card"><h2>Agenda de hoje <button class="btn sm" data-v="agenda">Ver agenda</button></h2>${hoje.map(resL).join('')||'<div class="empty">Nenhuma reserva para hoje.</div>'}</div>
-    <div class="card"><h2>Alertas ${al.length?`<span class="chip r">${al.length}</span>`:''}</h2>${al.slice(0,8).map(a=>`<div class="al ${a.c}" ${a.res?`data-open="${a.res}"`:`data-veh="${a.veh}"`}>${ic('warn',18)}<span>${esc(a.txt)}</span></div>`).join('')||'<div class="al g">'+ic('check',18)+'<span>Tudo em dia: nenhum documento, revisão ou checklist pendente.</span></div>'}</div>
+    <div class="card"><h2>Alertas ${al.length?`<span class="chip r">${al.length}</span>`:''}</h2>${al.slice(0,8).map(a=>`<div class="al ${a.c}" style="cursor:pointer" ${a.res?`data-open="${a.res}"`:`data-veh="${a.veh}"`}>${ic('warn',18)}<span>${esc(a.txt)}</span><span class="sp"></span><b style="font-size:12px;white-space:nowrap">${a.res?'Abrir agendamento':'Abrir veículo'} ›</b></div>`).join('')||'<div class="al g">'+ic('check',18)+'<span>Tudo em dia: nenhum documento, revisão ou checklist pendente.</span></div>'}${al.length>8?`<div class="muted" style="margin-top:6px">+ ${al.length-8} alerta(s) no sino de notificações</div>`:''}</div>
   </div>
   <div class="g2">
-    <div class="card"><h2>Situação da frota <button class="btn sm" data-v="frota">Ver frota</button></h2>${DB.fleet.map(f=>{const s=vStatus(f);return `<div class="li" data-veh="${f.id}"><div class="th" style="${f.foto?`background-image:url(${f.foto})`:''}">${f.foto?'':ic('truck',18)}</div><div class="tx"><b>${esc(f.placa)}</b><small>${esc(vNome(f))} · ${f.tipo}${f.km!==''?' · '+km(f.km):''}</small></div>${vchip(s)}</div>`}).join('')}</div>
+    <div class="card"><h2>Situação da frota <button class="btn sm" data-v="frota">Ver frota</button></h2>${DB.fleet.map(f=>{const s=vStatus(f);return `<div class="li" data-veh="${f.id}"><div class="th" style="${f.foto?`background-image:url(${f.foto})`:''}">${f.foto?'':ic('truck',18)}</div><div class="tx"><b>${esc(f.placa)}</b><small>${esc(vNome(f))} · ${f.tipo}${f.km!==''?' · '+km(f.km):''}</small>${impTxt(f)}</div>${vchip(s)}</div>`}).join('')}</div>
     <div class="card"><h2>Últimas movimentações</h2>${DB.log.slice(0,10).map(l=>`<div class="li" style="cursor:default"><span class="av" style="width:28px;height:28px;font-size:11px">${ini(l.u)}</span><div class="tx"><b style="font-weight:600;white-space:normal">${esc(l.txt)}</b><small>${esc(l.u)} · ${fdt(l.q)}</small></div></div>`).join('')||'<div class="empty">Sem movimentações ainda.</div>'}</div>
   </div>`;
 }
 
 // ============ AGENDA ============
 function filtrarAg(){
-  const h=TODAY();
-  let l=DB.res.filter(r=>(!S.fMot||r.motorista===S.fMot)&&(!S.fVei||r.tracao===S.fVei||r.apoios.includes(S.fVei))&&(S.fSit?r.status===S.fSit:!['reprovada','cancelada'].includes(r.status)));
-  const oc=S.passadas?0:l.filter(r=>r.retorno<h).length;
-  if(!S.passadas)l=l.filter(r=>r.retorno>=h);
-  return [l,oc];
+  const x=S.fSit||'',ok=r=>x==='todas'?true:x==='abertas'?ATIVAS.includes(r.status):x?r.status===x:!['reprovada','cancelada'].includes(r.status);
+  return [DB.res.filter(r=>(!S.fMot||r.motorista===S.fMot)&&(!S.fVei||r.tracao===S.fVei||r.apoios.includes(S.fVei))&&ok(r)),0];
 }
 function barra(r,d){const c=ST[r.status][1],drag=can('arrastar')&&['pendente','aprovada'].includes(r.status)&&r.saida===d;
   const hr=`${r.saida===d?r.horaSaida:'···'} – ${r.retorno===d?r.horaRetorno:'···'}`;
   return `<div class="bar ${c}" data-open="${r.id}" data-id="${r.id}" ${drag?'draggable="true"':''}><b>${placas(r)}</b><small>${hr} · ${esc(r.chamado)}</small><small>${esc(U(r.motorista).nome)}</small></div>`}
+const EXIBIR=[['','Ativas e concluídas'],['abertas','Somente ativas (pendentes, aprovadas, em uso)'],...Object.entries(ST).map(([k,v])=>[k,'Somente '+v[0].toLowerCase()+'s']),['todas','Todas, inclusive reprovadas e canceladas']];
 function vAgenda(){
   const [l,oc]=filtrarAg(),a=parse(S.agData),h=TODAY(),mode=S.agMode;
   let titulo,corpo;
   if(mode==='dia'){
     titulo=`${DS[a.getDay()]}, ${br(S.agData)}`;
     const it=l.filter(r=>r.saida<=S.agData&&r.retorno>=S.agData).sort((x,y)=>dts(x).localeCompare(dts(y)));
-    corpo=it.map(r=>`<div class="li" data-open="${r.id}"><div style="min-width:92px;font-weight:700;font-size:14px">${r.saida===S.agData?r.horaSaida:'00:00'}<br><small style="color:var(--m);font-weight:500">até ${r.retorno===S.agData?r.horaRetorno:brc(r.retorno)}</small></div><div class="tx"><b>${placas(r)} · ${esc(r.chamado)}</b><small>${esc(U(r.motorista).nome)} · ${esc(r.destino)}</small></div>${chip(r.status)}</div>`).join('')||'<div class="empty">Nenhuma reserva neste dia.</div>';
+    corpo=(can('criar')&&S.agData>=h?`<button class="btn sm g" data-novo="${S.agData}" style="margin-bottom:10px">${ic('add',16)} Novo agendamento neste dia</button>`:'')+it.map(r=>`<div class="li" data-open="${r.id}"><div style="min-width:92px;font-weight:700;font-size:14px">${r.saida===S.agData?r.horaSaida:'00:00'}<br><small style="color:var(--m);font-weight:500">até ${r.retorno===S.agData?r.horaRetorno:brc(r.retorno)}</small></div><div class="tx"><b>${placas(r)} · ${esc(r.chamado)}</b><small>${esc(U(r.motorista).nome)} · ${esc(r.destino)}</small></div>${chip(r.status)}</div>`).join('')||'<div class="empty">Nenhum agendamento neste dia.</div>';
   }else if(mode==='semana'){
     const ini=addDays(a,-((a.getDay()+6)%7)),ds=[...Array(7)].map((_,i)=>iso(addDays(ini,i)));
     titulo=`${br(ds[0])} – ${br(ds[6])}`;
     corpo=`<div class="wk">${ds.map(d=>{const dd=parse(d),it=l.filter(r=>r.saida<=d&&r.retorno>=d).sort((x,y)=>dts(x).localeCompare(dts(y)));
-      return `<div class="dy ${d===h?'hj':''} ${it.length?'':'vz'}" data-day="${d}"><h4><span>${DS[dd.getDay()]} ${brc(d)}</span><span>${it.length||''}</span></h4>${it.map(r=>barra(r,d)).join('')}</div>`}).join('')}</div>
-      ${l.some(r=>r.saida<=ds[6]&&r.retorno>=ds[0])?'':'<div class="empty">Nenhuma reserva nesta semana.</div>'}`;
+      return `<div class="dy ${d===h?'hj':''} ${it.length?'':'vz'}" data-day="${d}"><h4><span>${DS[dd.getDay()]} ${brc(d)}</span><span>${it.length||''}${can('criar')&&d>=h?` <button class="btn sm" data-novo="${d}" title="Novo agendamento em ${br(d)}" style="min-height:24px;padding:0 7px">+</button>`:''}</span></h4>${it.map(r=>barra(r,d)).join('')}</div>`}).join('')}</div>
+      ${l.some(r=>r.saida<=ds[6]&&r.retorno>=ds[0])?'':'<div class="empty">Nenhum agendamento nesta semana.</div>'}`;
   }else{
     const p=new Date(a.getFullYear(),a.getMonth(),1),ini=addDays(p,-((p.getDay()+6)%7));
     titulo=`${MS[a.getMonth()]} de ${a.getFullYear()}`;
@@ -591,23 +606,23 @@ function vAgenda(){
   return `<div class="card">
     <div class="row" style="margin-bottom:12px"><div class="seg">${['dia','semana','mes'].map(x=>`<button data-mode="${x}" class="${mode===x?'on':''}">${{dia:'Dia',semana:'Semana',mes:'Mês'}[x]}</button>`).join('')}</div><span class="sp"></span><span class="row" style="flex-wrap:nowrap;gap:6px">
       <button class="btn sm" data-nav="-1">‹</button><button class="btn sm" data-nav="0">Hoje</button><button class="btn sm" data-nav="1">›</button></span></div>
-    <div class="row" style="margin-bottom:12px"><b style="font-size:17px">${titulo}</b><span class="sp"></span>${oc?`<span class="chip">${oc} encerradas ocultas</span>`:''}</div>
-    <details class="flt" ${matchMedia('(max-width:900px)').matches?'':'open'}><summary>${ic('cog',18)} Filtros${[S.fMot,S.fVei,S.fSit,S.passadas].filter(Boolean).length?` <span class="chip g">${[S.fMot,S.fVei,S.fSit,S.passadas].filter(Boolean).length} ativo(s)</span>`:''}<span class="sp"></span>›</summary>
+    <div class="row" style="margin-bottom:12px"><b style="font-size:17px">${titulo}</b><span class="sp"></span>${can('criar')?`<button class="btn g sm" data-novo="${S.agData>=h?S.agData:h}">${ic('add',16)} Novo agendamento</button>`:''}</div>
+    <p class="muted" style="margin:-6px 0 10px">Exibindo: <b>${EXIBIR.find(e=>e[0]===(S.fSit||''))[1].toLowerCase()}</b>${S.fMot?' · motorista '+esc(U(S.fMot).nome):''}${S.fVei?' · veículo '+esc(F(S.fVei).placa):''}. ${mode==='mes'?'Toque em um dia para ver os detalhes e agendar.':''}</p>
+    <details class="flt" ${matchMedia('(max-width:900px)').matches?'':'open'}><summary>${ic('cog',18)} Filtros${[S.fMot,S.fVei,S.fSit].filter(Boolean).length?` <span class="chip g">${[S.fMot,S.fVei,S.fSit].filter(Boolean).length} ativo(s)</span>`:''}<span class="sp"></span>›</summary>
     <div class="ff" style="margin-bottom:14px">
       <div><label class="l">Motorista</label><select id="fMot"><option value="">Todos</option>${mots.map(x=>`<option value="${x.id}" ${S.fMot===x.id?'selected':''}>${esc(x.nome)}</option>`).join('')}</select></div>
       <div><label class="l">Veículo</label><select id="fVei"><option value="">Todos</option>${DB.fleet.map(f=>`<option value="${f.id}" ${S.fVei===f.id?'selected':''}>${esc(f.placa)} — ${esc(vNome(f))}</option>`).join('')}</select></div>
-      <div><label class="l">Situação</label><select id="fSit"><option value="">Ativas e concluídas</option>${Object.entries(ST).map(([k,v])=>`<option value="${k}" ${S.fSit===k?'selected':''}>${v[0]}</option>`).join('')}</select></div>
-      <div><label class="l">&nbsp;</label><label class="row" style="min-height:42px;cursor:pointer"><input type="checkbox" id="fPas" ${S.passadas?'checked':''}> Mostrar encerradas</label></div>
+      <div><label class="l">Exibir</label><select id="fSit">${EXIBIR.map(([k,t])=>`<option value="${k}" ${(S.fSit||'')===k?'selected':''}>${t}</option>`).join('')}</select></div>
     </div></details>
     ${corpo}
     <div class="leg">${Object.keys(ST).map(s=>chip(s)).join('')}</div>
-    <p class="sub" style="margin:12px 0 0">${can('arrastar')?'Arraste uma reserva para outro dia (computador) ou toque nela para reagendar.':'Toque em uma reserva para ver os detalhes.'}</p>
+    <p class="sub" style="margin:12px 0 0">${can('arrastar')?'Arraste um agendamento para outro dia (computador) ou toque nele para reagendar.':'Toque em um agendamento para ver os detalhes.'}${can('criar')?' Use o botão + de um dia para agendar nele.':''}</p>
   </div>`;
 }
 function bAgenda(){
   $$('[data-mode]').forEach(b=>b.onclick=()=>{S.agMode=b.dataset.mode;render()});
   $$('[data-nav]').forEach(b=>b.onclick=()=>{const n=+b.dataset.nav;if(!n)S.agData=TODAY();else{const a=parse(S.agData);S.agData=iso(S.agMode==='dia'?addDays(a,n):S.agMode==='semana'?addDays(a,7*n):new Date(a.getFullYear(),a.getMonth()+n,1))}render()});
-  $('#fMot').onchange=e=>{S.fMot=e.target.value;render()};$('#fVei').onchange=e=>{S.fVei=e.target.value;render()};$('#fSit').onchange=e=>{S.fSit=e.target.value;render()};$('#fPas').onchange=e=>{S.passadas=e.target.checked;render()};
+  $('#fMot').onchange=e=>{S.fMot=e.target.value;render()};$('#fVei').onchange=e=>{S.fVei=e.target.value;render()};$('#fSit').onchange=e=>{S.fSit=e.target.value;render()};
   $$('[data-dia]').forEach(c=>c.onclick=()=>{S.agData=c.dataset.dia;S.agMode='dia';render()});
   $$('.bar[draggable]').forEach(b=>b.ondragstart=e=>{e.dataTransfer.setData('text',b.dataset.id)});
   $$('.dy').forEach(d=>{d.ondragover=e=>{if(can('arrastar')){e.preventDefault();d.classList.add('ov')}};d.ondragleave=()=>d.classList.remove('ov');d.ondrop=e=>{e.preventDefault();d.classList.remove('ov');mover(e.dataTransfer.getData('text'),d.dataset.day)}});
@@ -657,38 +672,55 @@ function detalhe(id){
 
 // ============ NOVA RESERVA ============
 function vNova(){
-  const evs=DB.eventos.filter(e=>e.ativo),prox=proxChamado();
-  return `<form id="fNova" class="card"><h2>Novo agendamento</h2><p class="sub">O aprovador vai definir o <b>motorista</b>, o <b>veículo de tração</b> e os <b>apoios</b>, e pode confirmar ou ajustar a data.</p>
+  const evs=DB.eventos.filter(e=>e.ativo),prox=proxChamado(),d0=S.novaData&&S.novaData>=TODAY()?S.novaData:TODAY();S.novaData='';
+  const hh=new Date().getHours()+1,hs0=d0===TODAY()&&hh>8?Math.min(hh,22):8,hs=pad(hs0)+':00',hr=hs0+2<=18?'18:00':pad(Math.min(hs0+2,23))+':00';
+  return `<form id="fNova" class="card" novalidate><h2>Novo agendamento</h2><p class="sub">O aprovador vai definir o <b>motorista</b>, o <b>veículo de tração</b> e os <b>apoios</b>, e pode confirmar ou ajustar a data.</p>
   <div class="ff">
    <div><label class="l">Código (automático)</label><input value="${prox}" readonly tabindex="-1" style="background:#f2f4f3;font-weight:700;color:var(--gd)"></div>
    <div><label class="l">Solicitante</label><input value="${esc(me().nome)}" readonly tabindex="-1" style="background:#f2f4f3"></div>
    <div><label class="l">Destino *</label><input name="destino" required placeholder="Ex.: Concessionária Campinas"></div>
    <div><label class="l">Prioridade *</label><select name="prioridade" required><option value="">Selecione…</option>${PRIOS.map(p=>`<option>${p}</option>`).join('')}</select></div>
   </div>
-  <div class="ff dt" style="margin-top:12px">
-   <div><label class="l">Data de saída *</label><input type="date" name="saida" required min="${TODAY()}" value="${TODAY()}"></div>
-   <div><label class="l">Hora de saída *</label><input type="time" name="horaSaida" required value="08:00"></div>
-   <div><label class="l">Data de retorno *</label><input type="date" name="retorno" required min="${TODAY()}" value="${TODAY()}"></div>
-   <div><label class="l">Hora de retorno *</label><input type="time" name="horaRetorno" required value="18:00"></div>
+  <div class="ff" style="margin-top:12px">
+   <div class="box"><label class="l">Saída *</label><div class="ff dt" style="gap:8px"><input type="date" name="saida" required min="${TODAY()}" value="${d0}" aria-label="Data de saída"><input type="time" name="horaSaida" required value="${hs}" aria-label="Hora de saída"></div></div>
+   <div class="box"><label class="l">Retorno *</label><div class="ff dt" style="gap:8px"><input type="date" name="retorno" required min="${d0}" value="${d0}" aria-label="Data de retorno"><input type="time" name="horaRetorno" required value="${hr}" aria-label="Hora de retorno"></div></div>
   </div>
+  <div id="nDt" class="muted" style="margin-top:6px"></div>
   <label class="l" style="margin-top:14px">Tipos de evento * <span style="font-weight:500">(um ou vários)</span></label>
-  <div class="ff">${evs.map(e=>`<label class="ci" style="margin:0"><input type="checkbox" name="ev" value="${e.id}"><span><b>${esc(e.nome)}</b><br><small style="color:var(--m)">Evento ${e.cod}</small></span></label>`).join('')||'<div class="info">Nenhum tipo de evento cadastrado. Cadastre em Configurações.</div>'}</div>
+  <div class="ff">${evs.map(e=>`<label class="ci" style="margin:0"><input type="checkbox" name="ev" value="${e.id}"><span><b>${esc(e.nome)}</b></span></label>`).join('')||'<div class="info">Nenhum tipo de evento cadastrado. Cadastre em Configurações.</div>'}</div>
   <label class="l" style="margin-top:14px">Observações *</label><textarea name="obs" required placeholder="Carga, contatos, detalhes do serviço..."></textarea>
   <div id="nErr" class="err"></div>
-  <div class="row stick" style="margin-top:14px"><button class="btn g" type="submit">${ic('check',18)} Enviar para aprovação</button></div></form>`;
+  <div class="row stick" style="margin-top:14px"><button class="btn g" type="submit" id="nOk">${ic('check',18)} Enviar para aprovação</button></div></form>`;
 }
+function duracao(a,b){const m=Math.round((new Date(b)-new Date(a))/6e4),d=Math.floor(m/1440),h=Math.floor(m%1440/60),mi=m%60;return [d?d+(d>1?' dias':' dia'):'',h?h+' h':'',mi?mi+' min':''].filter(Boolean).join(' e ')}
 function bNova(){
   const f=$('#fNova');f.querySelectorAll('.ci input').forEach(c=>c.onchange=()=>c.closest('.ci').classList.toggle('ok',c.checked));
+  const v=n=>f.elements[n].value;
+  const valida=()=>{const x=$('#nDt'),ok=t=>{x.className='ok2';x.style.marginTop='6px';x.textContent=t;$('#nOk').disabled=false},bad=t=>{x.className='err';x.style.marginTop='6px';x.textContent=t;$('#nOk').disabled=true};
+    f.elements.retorno.min=v('saida')||TODAY();
+    if(!v('saida')||!v('horaSaida')||!v('retorno')||!v('horaRetorno'))return bad('Preencha data e hora de saída e de retorno.'),false;
+    const a=v('saida')+'T'+v('horaSaida'),b=v('retorno')+'T'+v('horaRetorno');
+    if(v('saida')<TODAY()||a<nowStr())return bad('A saída não pode ser no passado.'),false;
+    if(b<=a)return bad('O retorno precisa ser depois da saída.'),false;
+    ok('✓ Duração prevista: '+duracao(a,b));return true};
+  ['saida','horaSaida','retorno','horaRetorno'].forEach(n=>f.elements[n].addEventListener('input',()=>{if(n==='saida'&&v('retorno')<v('saida'))f.elements.retorno.value=v('saida');valida()}));valida();
   f.onsubmit=e=>{e.preventDefault();const d=new FormData(f),g=k=>(d.get(k)||'').trim(),err=t=>$('#nErr').textContent=t;
     const evs=d.getAll('ev');
+    if(!g('destino'))return err('Informe o destino.');
+    if(!g('prioridade'))return err('Selecione a prioridade.');
+    if(!valida())return err('Corrija a data de saída ou de retorno.');
+    if(!evs.length)return err('Selecione pelo menos um tipo de evento.');
+    if(!g('obs'))return err('Preencha as observações.');
     const r={id:uid('r'),chamado:proxChamado(),tracao:'',apoios:[],motorista:'',solicitante:me().id,saida:g('saida'),horaSaida:g('horaSaida'),retorno:g('retorno'),horaRetorno:g('horaRetorno'),destino:g('destino'),obs:g('obs'),prioridade:g('prioridade'),
       eventos:evs.map(eid=>({eid,status:'pendente'})),status:'pendente',hist:[],checklists:[],criado:Date.now(),custos:{}};
-    if(!evs.length)return err('Selecione pelo menos um tipo de evento.');
-    if(!r.prioridade)return err('Selecione a prioridade.');
-    if(!r.obs)return err('Preencha as observações.');
-    if(r.saida<TODAY())return err('A saída não pode ser no passado.');
-    if(dte(r)<=dts(r))return err('O retorno precisa ser depois da saída.');
-    DB.seq=+r.chamado.replace(/\D/g,'');DB.res.push(r);log(`Criou o agendamento ${r.chamado} (${r.destino})`,r);go(can('aprovar')?'aprov':'agenda');toast(`Agendamento ${r.chamado} enviado para aprovação`);
+    DB.seq=+r.chamado.replace(/\D/g,'');DB.res.push(r);log(`Criou o agendamento ${r.chamado} (${r.destino})`,r);
+    S.agData=r.saida;go('agenda');
+    openModal(`<div style="text-align:center;padding:8px 4px"><div style="width:56px;height:56px;border-radius:50%;background:var(--gs);color:var(--gd);display:grid;place-items:center;margin:0 auto 10px">${ic('check',30)}</div>
+      <p class="muted" style="margin:0">Protocolo</p><div style="font-size:30px;font-weight:800;letter-spacing:.5px">${esc(r.chamado)}</div>
+      <div style="margin:8px 0 14px"><span class="chip o">Aguardando aprovação</span></div>
+      <div class="dl"><span>Destino</span><b>${esc(r.destino)}</b></div><div class="dl"><span>Saída</span><b>${br(r.saida)} às ${r.horaSaida}</b></div><div class="dl"><span>Retorno</span><b>${br(r.retorno)} às ${r.horaRetorno}</b></div><div class="dl"><span>Eventos</span><b>${evLista(r)}</b></div><div class="dl"><span>Prioridade</span><b>${prioChip(r.prioridade)}</b></div>
+      <p class="sub" style="margin:12px 0">Você será avisado quando o aprovador decidir.</p>
+      <div class="row" style="justify-content:center"><button class="btn" onclick="closeModal()">Ver na agenda</button><button class="btn g" data-novo="${TODAY()}">Novo agendamento</button></div></div>`);
   };
 }
 
@@ -697,11 +729,12 @@ function vAprov(){
   const pend=DB.res.filter(r=>r.status==='pendente').sort((a,b)=>(PRIOS.indexOf(b.prioridade)-PRIOS.indexOf(a.prioridade))||dts(a).localeCompare(dts(b)));
   const hist=DB.res.filter(r=>r.aprovacao&&(!S.aprF||r.aprovacao.dec===S.aprF)).sort((a,b)=>(b.aprovacao.quando||0)-(a.aprovacao.quando||0));
   return `<div class="card"><h2>Aguardando aprovação <span class="chip o">${pend.length}</span></h2>
-  ${pend.map(r=>`<div class="info" style="background:#fff;margin-bottom:10px">
-    <div class="row"><b style="color:var(--t);font-size:15px">${esc(r.chamado)} — ${esc(r.destino)}</b><span class="sp"></span>${prioChip(r.prioridade)}${r.realocar?'<span class="chip r">Realocar</span>':''}</div>
-    <div style="margin:6px 0">Eventos: <b style="color:var(--t)">${evLista(r)}</b></div>
-    <div>Saída <b style="color:var(--t)">${br(r.saida)} ${r.horaSaida}</b> → Retorno <b style="color:var(--t)">${br(r.retorno)} ${r.horaRetorno}</b></div>
-    <div>Solicitado por ${esc(U(r.solicitante).nome)}${r.criado?' em '+fdt(r.criado):''}</div>
+  ${pend.map(r=>`<div class="info" style="background:#fff;margin-bottom:10px;border-left:4px solid var(--${{Urgente:'r',Alta:'o','Média':'gd',Baixa:'line'}[r.prioridade]||'line'})">
+    <div class="row">${prioChip(r.prioridade)}<span class="muted">${esc(r.chamado)}</span>${r.realocar?'<span class="chip r">Realocar</span>':''}</div>
+    <div style="font-size:18px;font-weight:800;color:var(--t);margin:6px 0 2px">${ic('pin',16)} ${esc(r.destino)}</div>
+    <div class="big">Saída ${DS[parse(r.saida).getDay()]} ${br(r.saida)} às ${r.horaSaida} <span class="muted" style="font-weight:500">→ retorno ${br(r.retorno)} ${r.horaRetorno}</span></div>
+    <div style="margin:6px 0 2px">Eventos: <b style="color:var(--t)">${evLista(r)}</b></div>
+    <div class="muted">Solicitado por ${esc(U(r.solicitante).nome)}${r.criado?' em '+fdt(r.criado):''}</div>
     ${r.obs?`<div>Obs.: ${esc(r.obs)}</div>`:''}
     ${r.realocar?`<div class="al r" style="margin:8px 0 0">${ic('warn',18)}<span>${esc(r.realocar)}</span></div>`:''}
     <div class="row" style="margin-top:10px"><button class="btn g" data-ap="${r.id}">${ic('check',18)} APROVAR</button><button class="btn r" data-rp="${r.id}">REPROVAR</button><button class="btn" data-open="${r.id}">Detalhes</button></div></div>`).join('')||'<div class="empty">Nenhuma solicitação pendente.</div>'}</div>
@@ -722,23 +755,32 @@ function bAprov(){
 function choques(r){return DB.res.filter(o=>o.id!==r.id&&['aprovada','em_uso'].includes(o.status)&&dts(o)<dte(r)&&dts(r)<dte(o)&&(
   [o.tracao,...o.apoios].filter(Boolean).some(v=>[r.tracao,...r.apoios].includes(v))||(r.motorista&&o.motorista===r.motorista)))}
 function aprovar(r){
-  const mots=DB.users.filter(u=>u.perfil==='motorista'&&u.ativo),tr=DB.fleet.filter(f=>f.tipo==='Tração'&&f.status==='Disponível'),ap=DB.fleet.filter(f=>f.tipo==='Apoio'&&f.status==='Disponível');
+  const mots=DB.users.filter(u=>u.perfil==='motorista'&&u.ativo),tr=DB.fleet.filter(f=>f.tipo==='Tração'&&f.status!=='Inativo'),ap=DB.fleet.filter(f=>f.tipo==='Apoio'&&f.status!=='Inativo');
   const cur=()=>({...r,saida:$('#aS')?$('#aS').value:r.saida,horaSaida:$('#aHS')?$('#aHS').value:r.horaSaida,retorno:$('#aR')?$('#aR').value:r.retorno,horaRetorno:$('#aHR')?$('#aHR').value:r.horaRetorno});
   const ocup=(campo,id)=>{const t={...cur(),tracao:'',apoios:[],motorista:''};if(campo==='m')t.motorista=id;else if(campo==='t')t.tracao=id;else t.apoios=[id];return choques(t)};
   const tag=c=>c.length?`<small style="color:var(--o)"> · ocupado (${c.map(x=>x.chamado).join(', ')})</small>`:'<small style="color:var(--gd)"> · livre</small>';
-  const opt=(type,name,id,lbl,sub,checked,c)=>`<label class="ci"><input type="${type}" name="${name}" value="${id}" ${checked?'checked':''} style="width:20px;height:20px;min-height:0;accent-color:var(--gd)"><span><b>${esc(lbl)}</b><br><small style="color:var(--m)">${esc(sub)}</small>${tag(c)}</span></label>`;
+  const opt=(type,name,id,lbl,sub,checked,c,bl)=>bl&&bl.length?`<label class="ci dis"><input type="${type}" name="${name}" value="${id}" disabled style="width:20px;height:20px;min-height:0"><span><b>${esc(lbl)}</b><br><small style="color:var(--m)">${esc(sub)}</small><span class="imp">⛔ Bloqueado: ${bl.map(x=>esc(x.txt)).join(' · ')}</span></span></label>`
+    :`<label class="ci"><input type="${type}" name="${name}" value="${id}" ${checked?'checked':''} style="width:20px;height:20px;min-height:0;accent-color:var(--gd)"><span><b>${esc(lbl)}</b><br><small style="color:var(--m)">${esc(sub)}</small>${tag(c)}</span></label>`;
+  const blq=f=>bloqueios(f,cur().retorno);
   const lista=()=>`
    <label class="l">Motorista *</label><div id="aM">${mots.map(m=>opt('radio','mot',m.id,m.nome,m.cnh?'CNH '+m.cnh:'CNH não informada',m.id===r.motorista,ocup('m',m.id))).join('')||'<div class="info">Nenhum motorista ativo. Cadastre em Usuários.</div>'}</div>
-   <label class="l" style="margin-top:12px">Veículo de tração * (somente 1)</label><div id="aT">${tr.map(f=>opt('radio','tra',f.id,f.placa,vNome(f),f.id===r.tracao,ocup('t',f.id))).join('')||'<div class="info">Nenhum veículo de tração disponível.</div>'}</div>
-   <label class="l" style="margin-top:12px">Apoios (nenhum, um ou vários)</label><div id="aA">${ap.map(f=>opt('checkbox','apo',f.id,f.placa,vNome(f),r.apoios.includes(f.id),ocup('a',f.id))).join('')||'<div class="info">Nenhum apoio disponível.</div>'}</div>`;
+   <label class="l" style="margin-top:12px">Veículo de tração * (somente 1)</label><div id="aT">${tr.map(f=>opt('radio','tra',f.id,f.placa,vNome(f),f.id===r.tracao,ocup('t',f.id),blq(f))).join('')||'<div class="info">Nenhum veículo de tração disponível.</div>'}</div>
+   <label class="l" style="margin-top:12px">Apoios (nenhum, um ou vários)</label><div id="aA">${ap.map(f=>opt('checkbox','apo',f.id,f.placa,vNome(f),r.apoios.includes(f.id),ocup('a',f.id),blq(f))).join('')||'<div class="info">Nenhum apoio disponível.</div>'}</div>`;
   openModal(`<h2>Aprovar ${esc(r.chamado)} <button class="x" onclick="closeModal()">×</button></h2>
    <p class="sub" style="margin:0 0 10px">${esc(r.destino)} · ${evLista(r)} · ${prioChip(r.prioridade)}</p>
    <label class="l">Confirmar ou alterar a data</label>
    <div class="ff dt"><div><input type="date" id="aS" value="${r.saida}"></div><div><input type="time" id="aHS" value="${r.horaSaida}"></div><div><input type="date" id="aR" value="${r.retorno}"></div><div><input type="time" id="aHR" value="${r.horaRetorno}"></div></div>
    <div id="aL" style="margin-top:12px">${lista()}</div>
+   <div id="aRes" style="margin-top:12px"></div>
    <div id="aE" class="err"></div>
    <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn" onclick="closeModal()">Voltar</button><button class="btn g" id="aOk">${ic('check',18)} APROVAR</button></div>`);
-  const marca=()=>$$('#aL .ci').forEach(x=>x.classList.toggle('ok',x.querySelector('input').checked));
+  const resumo=()=>{const nv={...cur(),motorista:($('#aL [name=mot]:checked')||{}).value||'',tracao:($('#aL [name=tra]:checked')||{}).value||'',apoios:$$('#aL [name=apo]:checked').map(x=>x.value)};
+    const it=[];if(!nv.motorista)it.push(['o','Falta escolher o motorista.']);if(!nv.tracao)it.push(['o','Falta escolher o veículo de tração.']);
+    if(dte(nv)<=dts(nv))it.push(['r','O retorno precisa ser depois da saída.']);
+    [nv.tracao,...nv.apoios].filter(Boolean).forEach(id=>bloqueios(F(id),nv.retorno).forEach(b=>it.push(['r',`${F(id).placa}: ${b.txt}`])));
+    choques(nv).forEach(o=>it.push([o.status==='em_uso'?'r':'o',`Conflito de horário com ${o.chamado} (${br(o.saida)} ${o.horaSaida} → ${br(o.retorno)} ${o.horaRetorno}${o.status==='em_uso'?', em andamento — não pode ser realocado':', voltará para aprovação se você confirmar'})`]));
+    $('#aRes').innerHTML=`<label class="l">Verificação antes de confirmar</label>`+(it.length?it.map(([c,t])=>`<div class="al ${c}">${ic('warn',18)}<span>${esc(t)}</span></div>`).join(''):`<div class="al g">${ic('check',18)}<span>Sem conflitos de horário nem impedimentos para esta escolha.</span></div>`)};
+  const marca=()=>{$$('#aL .ci').forEach(x=>x.classList.toggle('ok',x.querySelector('input').checked));resumo()};
   const liga=()=>{$$('#aL .ci input').forEach(c=>c.onchange=marca);marca()};liga();
   ['#aS','#aHS','#aR','#aHR'].forEach(q=>$(q).onchange=()=>{const sel={m:($('#aL [name=mot]:checked')||{}).value,t:($('#aL [name=tra]:checked')||{}).value,a:$$('#aL [name=apo]:checked').map(x=>x.value)};
     $('#aL').innerHTML=lista();
@@ -746,6 +788,7 @@ function aprovar(r){
   $('#aOk').onclick=()=>{const err=t=>$('#aE').textContent=t;
     const nv={...r,saida:$('#aS').value,horaSaida:$('#aHS').value,retorno:$('#aR').value,horaRetorno:$('#aHR').value,motorista:($('#aL [name=mot]:checked')||{}).value||'',tracao:($('#aL [name=tra]:checked')||{}).value||'',apoios:$$('#aL [name=apo]:checked').map(x=>x.value)};
     if(!nv.motorista)return err('Escolha o motorista.');if(!nv.tracao)return err('Escolha o veículo de tração.');
+    const bq=[nv.tracao,...nv.apoios].flatMap(id=>bloqueios(F(id),nv.retorno).map(b=>F(id).placa+': '+b.txt));if(bq.length)return err('Veículo bloqueado — '+bq.join('; ')+'.');
     if(!nv.saida||!nv.retorno||dte(nv)<=dts(nv))return err('O retorno precisa ser depois da saída.');
     const c=choques(nv);if(c.some(x=>x.status==='em_uso'))return err('Conflito com agendamento em andamento: '+c.filter(x=>x.status==='em_uso').map(x=>x.chamado).join(', ')+'. Escolha outro veículo, motorista ou data.');
     const efetiva=()=>{const mudouData=nv.saida!==r.saida||nv.horaSaida!==r.horaSaida||nv.retorno!==r.retorno||nv.horaRetorno!==r.horaRetorno;
@@ -768,7 +811,7 @@ let ckFotos=[];
 function vCheck(){
   const l=pendCheck(),r=DB.res.find(x=>x.id===S.ckRes&&l.includes(x));
   if(!r){const hist=DB.res.flatMap(x=>(x.eventos||[]).filter(e=>e.inicio).map(e=>({r:x,e}))).sort((a,b)=>(b.e.inicio||0)-(a.e.inicio||0)).slice(0,20);
-    const card=x=>{const late=atrasados().includes(x),feitos=x.eventos.filter(e=>e.status==='concluido').length;return `<div class="li" data-ck="${x.id}"><div class="th">${ic('clip',18)}</div><div class="tx"><b>${esc(x.chamado)} · ${esc(x.destino)}</b><small>${placas(x)} · ${esc(U(x.motorista).nome)} · saída ${brc(x.saida)} ${x.horaSaida}<br>Eventos ${feitos}/${x.eventos.length}: ${evLista(x)}</small></div>${late?'<span class="chip r">Atrasado</span>':prioChip(x.prioridade)}<button class="btn sm g">Abrir</button></div>`};
+    const card=x=>{const late=atrasados().includes(x),feitos=x.eventos.filter(e=>e.status==='concluido').length;return `<div class="li" data-ck="${x.id}"><div class="th">${ic('clip',18)}</div><div class="tx"><b>${esc(x.chamado)} · ${esc(x.destino)}</b><small>${placas(x)} · ${esc(U(x.motorista).nome)} · saída ${brc(x.saida)} ${x.horaSaida}<br>Eventos ${feitos}/${x.eventos.length}: ${evLista(x)}</small>${(()=>{const an=x.eventos.find(e=>e.status==='andamento'),pe=x.eventos.find(e=>e.status==='pendente');return an?`<span class="nx o">Próxima ação: finalizar "${esc(evNome(an.eid))}"</span>`:pe?`<span class="nx">Próxima ação: enviar evidências de "${esc(evNome(pe.eid))}"</span>`:''})()}</div>${late?'<span class="chip r">Atrasado</span>':prioChip(x.prioridade)}<button class="btn sm g">Abrir</button></div>`};
     return `<p class="sub" style="margin:0 0 14px">Para cada evento: faça o checklist (mínimo 4 fotos ou vídeos), inicie e finalize. O agendamento é concluído quando todos os eventos forem finalizados.</p>
     <div class="g2"><div class="card"><h2>Em andamento <span class="chip ${l.filter(x=>x.status==='em_uso').length?'k':''}">${l.filter(x=>x.status==='em_uso').length}</span></h2>${l.filter(x=>x.status==='em_uso').map(card).join('')||'<div class="empty">Nada em andamento.</div>'}</div>
     <div class="card"><h2>A iniciar <span class="chip ${l.filter(x=>x.status==='aprovada').length?'o':''}">${l.filter(x=>x.status==='aprovada').length}</span></h2>${l.filter(x=>x.status==='aprovada').map(card).join('')||'<div class="empty">Nada para iniciar.</div>'}</div></div>
@@ -783,17 +826,18 @@ function vCheck(){
      ${primeiro?`<h3>Inspeção do veículo na saída</h3><div class="row"><button type="button" class="btn sm" id="ckAll">Marcar todos como OK</button><span class="sp"></span><span class="chip" id="ckCnt"></span></div>
        ${Object.entries(CK).map(([sec,its])=>`<h3>${sec}</h3>${its.map(it=>`<label class="ci"><input type="checkbox" name="it" value="${esc(it)}"><span>${esc(it)}</span></label>`).join('')}`).join('')}
        <h3>Medições na saída</h3><div class="ff dt"><div><label class="l">Km de saída *</label><input type="number" name="km" required min="0" value="${v.km!==''?v.km:''}"></div><div><label class="l">Combustível</label><select name="comb">${COMB.map(c=>`<option>${c}</option>`).join('')}</select></div></div>`:''}
-     <h3>Fotos / vídeos do evento (mínimo 4)</h3>
+     <h3>Evidências do evento: fotos ou vídeos (mínimo 4)</h3>
      <label class="up">${ic('cam')} Tirar / anexar fotos ou vídeos<input type="file" id="ckF" accept="image/*,video/*" multiple></label>
-     <div class="pics" id="ckP"></div><div class="muted" id="ckN" style="margin-top:6px"></div>
+     <div class="pics" id="ckP"></div><div id="ckN" style="margin-top:8px;font-weight:700"></div><div id="ckFx" class="err" style="margin-top:4px"></div>
      <h3>Observação (opcional)</h3><textarea name="obs" placeholder="Avarias, ocorrências, detalhes do evento..."></textarea>
      <div id="ckErr" class="err"></div>
-     <div class="row stick" style="margin-top:14px"><button type="button" class="btn" id="ckCancel">Voltar</button><button class="btn g" type="submit">${ic('check',18)} Salvar checklist e iniciar evento</button></div></form>`;
+     <div class="row stick" style="margin-top:14px"><button type="button" class="btn" id="ckCancel">Voltar</button><button class="btn g" type="submit">${ic('check',18)} Salvar evidências e iniciar evento</button></div></form>`;
   }else{
     corpo=`<h2 style="margin-top:6px">Eventos do agendamento</h2>
     ${r.eventos.map((e,i)=>{const st=e.status==='concluido'?'<span class="chip m">Finalizado</span>':e.status==='andamento'?'<span class="chip k">Em andamento</span>':'<span class="chip o">Pendente</span>';
-      const acao=e.status==='andamento'?`<button class="btn r" data-fim="${i}">Finalizar evento</button>`:e.status==='pendente'&&ativo<0&&i===prox?`<button class="btn g" data-ini="${i}">Fazer checklist e iniciar</button>`:e.status==='pendente'&&ativo<0?`<button class="btn" data-ini="${i}">Iniciar este</button>`:'';
-      return `<div class="info" style="background:#fff;margin-bottom:10px"><div class="row"><b style="color:var(--t);font-size:15px">${i+1}. ${esc(evNome(e.eid))}</b><span class="sp"></span>${st}</div>
+      const acao=e.status==='andamento'?`<button class="btn r" data-fim="${i}">Finalizar evento</button>`:e.status==='pendente'&&ativo<0&&i===prox?`<button class="btn g" data-ini="${i}">${ic('cam',18)} Enviar evidências e iniciar</button>`:e.status==='pendente'&&ativo<0?`<button class="btn" data-ini="${i}">Enviar evidências e iniciar este</button>`:'';
+      const nx=e.status==='concluido'?'<span class="nx m">✓ Concluído</span>':e.status==='andamento'?'<span class="nx o">Próxima ação: finalizar o evento</span>':ativo>=0?`<span class="nx m">Aguardando finalizar "${esc(evNome(r.eventos[ativo].eid))}"</span>`:i===prox?'<span class="nx">Próxima ação: enviar evidências (mín. 4) e iniciar</span>':'<span class="nx m">Na sequência: enviar evidências e iniciar</span>';
+      return `<div class="info" style="background:#fff;margin-bottom:10px"><div class="row"><b style="color:var(--t);font-size:15px">${i+1}. ${esc(evNome(e.eid))}</b><span class="sp"></span>${st}</div>${nx}
       <div style="margin:6px 0">${e.inicio?'Início: <b style="color:var(--t)">'+fdt(e.inicio)+'</b>':''}${e.fim?' · Fim: <b style="color:var(--t)">'+fdt(e.fim)+'</b>':''}${e.checklist?` · ${e.checklist.midias.length} mídia(s)`:''}</div>
       ${e.checklist&&e.checklist.midias.length?`<div class="pics">${e.checklist.midias.map(midiaThumb).join('')}</div>`:''}
       ${acao?`<div class="row" style="margin-top:8px">${acao}</div>`:''}</div>`}).join('')}`;
@@ -813,16 +857,17 @@ function bCheck(){
   $$('[data-fim]').forEach(b=>b.onclick=()=>finalizarEvento(r,+b.dataset.fim));
   const f=$('#fCk');if(!f)return;
   $('#ckCancel').onclick=()=>{S.ckEv='';ckFotos=[];render()};
-  const pics=()=>{$('#ckP').innerHTML=ckFotos.map((p,i)=>midiaThumb(p).replace('</div>',`<button type="button" data-rm="${i}">×</button></div>`)).join('');$('#ckN').textContent=`${ckFotos.length} de no mínimo 4 mídias`;$$('[data-rm]').forEach(b=>b.onclick=e=>{e.stopPropagation();ckFotos.splice(+b.dataset.rm,1);pics()})};pics();
+  const pics=()=>{$('#ckP').innerHTML=ckFotos.map((p,i)=>midiaThumb(p).replace('</div>',`<button type="button" data-rm="${i}">×</button></div>`)).join('');const n=ckFotos.length;$('#ckN').innerHTML=n>=4?`<span class="ok2">✓ ${n} mídias enviadas (mínimo de 4 atingido)</span>`:`<span style="color:var(--o)">${n} de 4 mídias enviadas</span>`;$$('[data-rm]').forEach(b=>b.onclick=e=>{e.stopPropagation();ckFotos.splice(+b.dataset.rm,1);pics()})};pics();
   if($('#ckAll')){const cnt=()=>{const a=f.querySelectorAll('.ci input'),o=[...a].filter(x=>x.checked).length;$('#ckCnt').textContent=`${o}/${a.length} OK`;$('#ckCnt').className='chip '+(o===a.length?'g':'')};cnt();
     f.querySelectorAll('.ci input').forEach(c=>c.onchange=()=>{c.closest('.ci').classList.toggle('ok',c.checked);cnt()});
     $('#ckAll').onclick=()=>{f.querySelectorAll('.ci input').forEach(c=>{c.checked=true;c.closest('.ci').classList.add('ok')});cnt()}}
-  $('#ckF').onchange=async e=>{const fs=[...e.target.files];e.target.value='';
-    for(const fl of fs){try{
-      if(fl.type.startsWith('video/')){if(!SRV.on){toast('Vídeos só podem ser enviados com o sistema online.','r');continue}
-        if(fl.size>60*1024*1024){toast(`Vídeo muito grande (${(fl.size/1048576).toFixed(0)} MB). Máximo 60 MB.`,'r');continue}
-        $('#ckN').textContent='Enviando vídeo…';ckFotos.push(await guardaVideo(fl))}
-      else ckFotos.push(await guardaFoto(await compress(fl,1000,.6)));pics()}catch(x){toast('Não foi possível enviar um dos arquivos. Tente de novo.','r')}}pics()};
+  $('#ckF').onchange=async e=>{const fs=[...e.target.files];e.target.value='';const fal=[];$('#ckFx').textContent='';
+    for(const [k,fl] of fs.entries()){$('#ckN').innerHTML=`<span class="muted">Enviando ${k+1} de ${fs.length}${fl.type.startsWith('video/')?' (vídeo)':''}…</span>`;try{
+      if(fl.type.startsWith('video/')){if(!SRV.on){fal.push(fl.name+' (vídeo só com o sistema online)');continue}
+        if(fl.size>60*1024*1024){fal.push(`${fl.name} (${(fl.size/1048576).toFixed(0)} MB, máximo 60 MB)`);continue}
+        ckFotos.push(await guardaVideo(fl))}
+      else ckFotos.push(await guardaFoto(await compress(fl,1000,.6)));pics()}catch(x){fal.push(fl.name)}}
+    pics();if(fal.length)$('#ckFx').textContent=`${fal.length} envio(s) falharam: ${fal.join(', ')}. Anexe de novo.`};
   f.onsubmit=e=>{e.preventDefault();const d=new FormData(f),err=t=>$('#ckErr').textContent=t;const i=+S.ckEv,ev=r.eventos[i],primeiro=!r.eventos.some(x=>x.inicio);
     if(ckFotos.length<4)return err(`Anexe pelo menos 4 fotos ou vídeos (faltam ${4-ckFotos.length}).`);
     const itens={};f.querySelectorAll('.ci input').forEach(c=>itens[c.value]=c.checked);const falt=Object.values(itens).filter(x=>!x).length,obs=(d.get('obs')||'').trim();
@@ -851,9 +896,17 @@ function finalizarEvento(r,i){
 // ============ FROTA ============
 function vFrota(){
   if(S.veh&&DB.fleet.find(f=>f.id===S.veh))return vVeic();
-  const al=alertas();
-  return `<div class="row" style="margin-bottom:14px"><span class="sub" style="margin:0">${DB.fleet.filter(f=>f.tipo==='Tração').length} veículos de tração · ${DB.fleet.filter(f=>f.tipo==='Apoio').length} apoios</span><span class="sp"></span>${can('frota')?`<button class="btn g" id="vNovo">${ic('add',18)} Novo veículo</button>`:''}</div>
-  <div class="vg">${DB.fleet.map(f=>{const s=vStatus(f),n=al.filter(a=>a.veh===f.id).length;return `<div class="vc" data-veh="${f.id}"><div class="ph" style="${f.foto?`background-image:url(${f.foto})`:''}">${f.foto?'':ic('truck',48)}</div><div class="bd2"><h3>${esc(f.placa)} ${vchip(s)}</h3><p>${esc(vNome(f))}${f.ano?' · '+f.ano:''}</p><p>${f.tipo}${f.km!==''?' · '+km(f.km):''}${n?` · <b style="color:var(--r)">${n} alerta(s)</b>`:''}</p></div></div>`}).join('')}</div>`;
+  const al=alertas(),T=S.frT||'',SS=S.frS||'';
+  const l=DB.fleet.filter(f=>(!T||f.tipo===T)&&(!SS||vStatus(f)===SS)).sort((a,b)=>a.tipo.localeCompare(b.tipo)||a.placa.localeCompare(b.placa));
+  const fotos=l.some(f=>f.foto);
+  const item=f=>{const s=vStatus(f),n=al.filter(a=>a.veh===f.id).length;return fotos?`<div class="vc" data-veh="${f.id}"><div class="ph" style="${f.foto?`background-image:url(${f.foto})`:''}">${f.foto?'':ic('truck',48)}</div><div class="bd2"><h3>${esc(f.placa)} ${vchip(s)}</h3><p>${esc(vNome(f))}${f.ano?' · '+f.ano:''}</p><p>${f.tipo}${f.km!==''?' · '+km(f.km):''}</p>${impTxt(f)}</div></div>`
+    :`<div class="fl" data-veh="${f.id}"><b>${esc(f.placa)}</b><span class="md">${esc(vNome(f))} <span class="muted">· ${f.tipo}${f.km!==''?' · '+km(f.km):''}</span></span>${vchip(s)}${impTxt(f)}</div>`};
+  const sts=['Disponível','Bloqueado','Em uso','Manutenção','Inativo'];
+  return `<div class="card"><div class="row" style="gap:8px"><div class="seg">${[['','Todos'],['Tração','Tração'],['Apoio','Apoio']].map(([v,t])=>`<button data-frt="${v}" class="${T===v?'on':''}">${t}</button>`).join('')}</div>
+   <select id="frS" style="width:auto;min-height:38px"><option value="">Todas as situações</option>${sts.map(x=>`<option ${SS===x?'selected':''}>${x}</option>`).join('')}</select>
+   <span class="sp"></span>${can('frota')?`<button class="btn g" id="vNovo">${ic('add',18)} Novo veículo</button>`:''}</div>
+   <p class="sub" style="margin:10px 0 ${fotos?'12px':'4px'}">${l.length} de ${DB.fleet.length} veículos${T||SS?' · <a href="#" id="frX">limpar filtros</a>':''}</p>
+   ${fotos?`<div class="vg">${l.map(item).join('')}</div>`:l.map(item).join('')}${l.length?'':'<div class="empty">Nenhum veículo com esses filtros.</div>'}</div>`;
 }
 function vVeic(){
   const f=DB.fleet.find(x=>x.id===S.veh),s=vStatus(f),h=TODAY(),lim=iso(addDays(new Date(),30)),ed=can('frota'),mn=can('manutencao');
@@ -862,7 +915,7 @@ function vVeic(){
   const tot=f.manut.reduce((a,m)=>a+(+m.custo||0),0);
   return `<div class="row" style="margin-bottom:14px"><button class="btn sm" id="vBack">${ic('back',16)} Frota</button><span class="sp"></span>${ed?`<button class="btn" id="vEd">Editar veículo</button>`:''}</div>
   <div class="card"><div class="vh"><div class="ph" style="${f.foto?`background-image:url(${f.foto})`:''}" ${f.foto?`data-pic="${f.foto}"`:''}>${f.foto?'':ic('truck',64)}</div>
-   <div><h2 style="font-size:24px;margin:0 0 4px;justify-content:flex-start">${esc(f.placa)} ${vchip(s)}</h2><p class="sub" style="margin:0 0 14px">${esc(vNome(f))}</p>
+   <div><h2 style="font-size:24px;margin:0 0 4px;justify-content:flex-start">${esc(f.placa)} ${vchip(s)}</h2><p class="sub" style="margin:0 0 14px">${esc(vNome(f))}${impTxt(f)}</p>
    <div class="kv"><div><small>Tipo</small><b>${f.tipo}</b></div><div><small>Marca</small><b>${esc(f.marca)||'—'}</b></div><div><small>Ano</small><b>${f.ano||'—'}</b></div><div><small>Quilometragem</small><b>${km(f.km)}</b></div>
    <div><small>Próxima revisão (data)</small><b>${br(f.prevData)}</b></div><div><small>Próxima revisão (km)</small><b>${km(f.prevKm)}</b></div><div><small>Reservas</small><b>${uso.length}</b></div><div><small>Gasto em manutenção</small><b>${money(tot)}</b></div></div></div></div></div>
   <div class="g2">
@@ -875,6 +928,7 @@ function vVeic(){
 }
 function bFrota(){
   if($('#vNovo'))$('#vNovo').onclick=()=>formVeic();
+  $$('[data-frt]').forEach(b=>b.onclick=()=>{S.frT=b.dataset.frt;render()});if($('#frS'))$('#frS').onchange=e=>{S.frS=e.target.value;render()};if($('#frX'))$('#frX').onclick=e=>{e.preventDefault();S.frT='';S.frS='';render()};
   if(!$('#vBack'))return;const f=DB.fleet.find(x=>x.id===S.veh);
   $('#vBack').onclick=()=>{S.veh='';render()};
   if($('#vEd'))$('#vEd').onclick=()=>formVeic(f);
@@ -976,7 +1030,7 @@ function relDados(){
   T.push({t:'Solicitações aprovadas e reprovadas',h:['Chamado','Decisão','Responsável','Data e hora','Justificativa'],r:ap.map(r=>[r.chamado,r.aprovacao.dec==='aprovada'?'Aprovada':'Reprovada',r.aprovacao.por,fdt(r.aprovacao.quando),r.aprovacao.just||''])});
   const cu=rs.filter(r=>r.custos&&((+r.custos.combustivel||0)+(+r.custos.pedagio||0)+(+r.custos.outros||0)));
   T.push({t:'Custos operacionais',h:['Origem','Placa','Combustível (R$)','Pedágios (R$)','Outros / manutenção (R$)','Total (R$)'],r:[...cu.map(r=>{const c=r.custos,t=(+c.combustivel||0)+(+c.pedagio||0)+(+c.outros||0);return [r.chamado,F(r.tracao).placa,+c.combustivel||0,+c.pedagio||0,+c.outros||0,t]}),...mt.filter(x=>+x.m.custo).map(({f,m})=>['Manutenção '+br(m.data),f.placa,0,0,+m.custo,+m.custo])]});
-  const R={total:rs.length,aprov:ap.filter(r=>r.aprovacao.dec==='aprovada').length,reprov:ap.filter(r=>r.aprovacao.dec==='reprovada').length,km:fin.reduce((a,r)=>a+kmRodado(r),0),custo:T.find(t=>t.t==='Custos operacionais').r.reduce((a,x)=>a+x[5],0)};
+  const cuT=T.find(t=>t.t==='Custos operacionais').r;const R={cViag:cuT.filter(x=>!/^Manutenção/.test(x[0])).reduce((a,x)=>a+x[5],0),cMan:cuT.filter(x=>/^Manutenção/.test(x[0])).reduce((a,x)=>a+x[5],0),total:rs.length,aprov:ap.filter(r=>r.aprovacao.dec==='aprovada').length,reprov:ap.filter(r=>r.aprovacao.dec==='reprovada').length,km:fin.reduce((a,r)=>a+kmRodado(r),0),custo:T.find(t=>t.t==='Custos operacionais').r.reduce((a,x)=>a+x[5],0)};
   return {T,R};
 }
 function vRel(){
@@ -987,11 +1041,17 @@ function vRel(){
    <div><label class="l">&nbsp;</label><div class="row" style="flex-wrap:nowrap"><button class="btn g" id="rXls">${ic('dl',18)} Excel</button><button class="btn k" id="rPdf">${ic('dl',18)} PDF</button></div></div></div></div>
   <div class="kpis">
    <div class="kpi k"><small>Agendamentos no período</small><b>${R.total}</b></div><div class="kpi g"><small>Aprovadas</small><b>${R.aprov}</b></div><div class="kpi r"><small>Reprovadas</small><b>${R.reprov}</b></div>
-   <div class="kpi"><small>Km percorridos</small><b>${R.km.toLocaleString('pt-BR')}</b></div><div class="kpi o"><small>Custos operacionais</small><b style="font-size:22px">${money(R.custo)}</b></div><div class="kpi"><small>Veículos utilizados</small><b>${T[1].r.length}</b></div></div>
+   <div class="kpi"><small>Km percorridos</small><b>${R.km.toLocaleString('pt-BR')}</b></div><div class="kpi o" id="rCu" title="Ver detalhamento"><small>Custos operacionais ›</small><b style="font-size:22px">${money(R.custo)}</b><small style="font-weight:500;margin-top:2px">Viagens ${money(R.cViag)} · Manutenção ${money(R.cMan)}</small></div><div class="kpi"><small>Veículos utilizados</small><b>${T[1].r.length}</b></div></div>
   ${T.map(t=>`<div class="card"><h2>${t.t} <span class="chip">${t.r.length}</span></h2><div class="tw"><table class="cards"><tr>${t.h.map(x=>`<th>${x}</th>`).join('')}</tr>${t.r.map(r=>`<tr>${r.map((c,i)=>`<td data-l="${t.h[i]}">${/R\$/.test(t.h[i])?money2(c):esc(c)}</td>`).join('')}</tr>`).join('')}</table>${t.r.length?'':'<div class="empty">Sem dados no período.</div>'}</div></div>`).join('')}`;
 }
 function bRel(){
   $('#rDe').onchange=e=>{S.relDe=e.target.value;render()};$('#rAte').onchange=e=>{S.relAte=e.target.value;render()};
+  $('#rCu').onclick=()=>{const {T,R}=relDados(),mt=DB.fleet.flatMap(f=>f.manut.filter(m=>m.data>=S.relDe&&m.data<=S.relAte&&+m.custo).map(m=>({f,m}))),
+      vg=DB.res.filter(r=>r.saida>=S.relDe&&r.saida<=S.relAte&&r.custos&&((+r.custos.combustivel||0)+(+r.custos.pedagio||0)+(+r.custos.outros||0)));
+    openModal(`<h2>Custos operacionais <button class="x" onclick="closeModal()">×</button></h2><p class="sub" style="margin:0 0 10px">${br(S.relDe)} a ${br(S.relAte)} · total <b>${money(R.custo)}</b></p>
+     <label class="l">Viagens (${money(R.cViag)})</label>${vg.map(r=>{const c=r.custos;return `<div class="li" data-open="${r.id}"><div class="tx"><b>${esc(r.chamado)} · ${esc(F(r.tracao).placa)} · ${esc(r.destino)}</b><small>Combustível ${money(+c.combustivel||0)} · Pedágios ${money(+c.pedagio||0)} · Outros ${money(+c.outros||0)}</small></div><b>${money((+c.combustivel||0)+(+c.pedagio||0)+(+c.outros||0))}</b></div>`}).join('')||'<div class="empty">Nenhum custo de viagem no período.</div>'}
+     <label class="l" style="margin-top:12px">Manutenções (${money(R.cMan)})</label>${mt.map(({f,m})=>`<div class="li" data-veh="${f.id}"><div class="tx"><b>${esc(f.placa)} · ${m.tipo} em ${br(m.data)}</b><small>${esc(m.desc)}</small></div><b>${money(+m.custo)}</b></div>`).join('')||'<div class="empty">Nenhuma manutenção com custo no período.</div>'}
+     <p class="muted" style="margin:10px 0 0">Custos de manutenção entram no total mesmo sem agendamentos no período. Toque em uma linha para abrir o agendamento ou o veículo.</p>`)};
   $('#rPdf').onclick=()=>{toast('Na janela de impressão, escolha "Salvar como PDF".');setTimeout(()=>window.print(),300)};
   $('#rXls').onclick=()=>{if(!window.XLSX)return toast('Não foi possível carregar o gerador de Excel. Verifique a internet.','r');
     const {T}=relDados(),wb=XLSX.utils.book_new();T.forEach(t=>{const ws=XLSX.utils.aoa_to_sheet([[t.t+' — '+br(S.relDe)+' a '+br(S.relAte)],[],t.h,...t.r]);ws['!cols']=t.h.map(()=>({wch:20}));XLSX.utils.book_append_sheet(wb,ws,t.t.slice(0,31))});
@@ -1001,7 +1061,12 @@ function bRel(){
 // ============ CONFIGURAÇÕES ============
 function vCfg(){
   let bytes=0;try{bytes=(localStorage.getItem(K)||'').length*2}catch(e){}
-  return `<div class="card"><h2>Tipos de evento <button class="btn g sm" id="evNovo">${ic('add',16)} Novo evento</button></h2><p class="sub">Eventos que podem ser selecionados no agendamento (um ou vários).</p>
+  const bq=(DB.cfg&&DB.cfg.bloq)||{doc:true,rev:false};
+  return `<div class="card"><h2>Bloqueios de veículos</h2><p class="sub">Defina quais ocorrências impedem que um veículo seja escolhido na aprovação. O motivo aparece na frota, no painel e no seletor de veículos.</p>
+  <label class="ci ${bq.doc?'ok':''}"><input type="checkbox" id="bqDoc" ${bq.doc?'checked':''}><span><b>Documento vencido</b> (licenciamento, seguro, tacógrafo...) ou que vence antes do retorno</span></label>
+  <label class="ci ${bq.rev?'ok':''}"><input type="checkbox" id="bqRev" ${bq.rev?'checked':''}><span><b>Revisão preventiva atrasada</b> (por data ou quilometragem)</span></label>
+  <p class="muted" style="margin:8px 0 0">Veículos em manutenção ou inativos sempre ficam bloqueados.</p></div>
+  <div class="card"><h2>Tipos de evento <button class="btn g sm" id="evNovo">${ic('add',16)} Novo evento</button></h2><p class="sub">Eventos que podem ser selecionados no agendamento (um ou vários).</p>
   <div class="tw"><table class="cards"><tr><th>Código</th><th>Nome</th><th>Situação</th><th></th></tr>${DB.eventos.slice().sort((a,b)=>a.cod-b.cod).map(e=>`<tr><td data-l="Código"><b>${e.cod}</b></td><td data-l="Nome">${esc(e.nome)}</td><td data-l="Situação"><span class="chip ${e.ativo?'g':''}">${e.ativo?'Ativo':'Inativo'}</span></td><td><button class="btn sm" data-ev="${e.id}">Editar</button></td></tr>`).join('')}</table></div></div>
   <div class="card"><h2>Permissões por perfil</h2><p class="sub">Marque o que cada perfil pode ver e fazer. As mudanças valem na hora. O Gerente sempre mantém acesso às configurações.</p>
   <div class="tw"><table><tr><th>Função</th>${Object.values(PERFIS).map(p=>`<th style="text-align:center">${p}</th>`).join('')}</tr>
@@ -1013,6 +1078,8 @@ function vCfg(){
   <div class="card"><h2>Sobre</h2><p class="sub" style="margin:0">Sistema de Gestão de Frota — Sportbay Powersports · versão 2.0</p></div>`;
 }
 function bCfg(){
+  const bqS=()=>{DB.cfg=DB.cfg||{};DB.cfg.bloq={doc:$('#bqDoc').checked,rev:$('#bqRev').checked};log('Alterou as regras de bloqueio de veículos');render();toast('Regras de bloqueio salvas')};
+  $('#bqDoc').onchange=bqS;$('#bqRev').onchange=bqS;
   const fEv=e=>{const nv=!e;e=e||{nome:'',ativo:true};
     openModal(`<h2>${nv?'Novo tipo de evento':'Editar evento '+e.cod} <button class="x" onclick="closeModal()">×</button></h2><form id="fEv"><label class="l">Nome *</label><input name="nome" required value="${esc(e.nome)}">
     <label class="l" style="margin-top:12px">Situação</label><select name="ativo"><option value="1" ${e.ativo?'selected':''}>Ativo</option><option value="0" ${e.ativo?'':'selected'}>Inativo</option></select>
