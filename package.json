@@ -1,0 +1,15 @@
+{
+  "name": "frota-sportbay",
+  "version": "3.0.0",
+  "description": "Sistema de Gestão de Frota — Sportbay Powersports",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "pg": "^8.13.1"
+  }
+}

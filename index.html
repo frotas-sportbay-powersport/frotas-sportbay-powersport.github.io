@@ -329,7 +329,41 @@ const K='frota_db',KS='frota_ui2';
 const load=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
 let DB=migrate(load(K));
 let S=Object.assign({user:'',view:'dash',agMode:'semana',agData:TODAY(),fMot:'',fVei:'',fSit:'',passadas:false,veh:'',ckRes:'',relDe:'',relAte:'',aprF:''},load(KS)||{});
-function save(){try{localStorage.setItem(K,JSON.stringify(DB));localStorage.setItem(KS,JSON.stringify(S));return true}catch(e){toast('Armazenamento do navegador cheio. Faça um backup e remova fotos antigas.','r');return false}}
+function save(){try{localStorage.setItem(KS,JSON.stringify(S));if(!SRV.on)localStorage.setItem(K,JSON.stringify(DB))}catch(e){toast('Armazenamento do navegador cheio. Faça um backup e remova fotos antigas.','r');return false}
+  if(SRV.on){clearTimeout(SRV.t);SRV.t=setTimeout(enviar,350)}return true}
+// ============ servidor (dados compartilhados) ============
+const SRV={on:false,rev:0,last:'',busy:false,pend:false,err:false,lock:false,t:null};
+async function api(m,u,b){const r=await fetch(u,{method:m,headers:b?{'Content-Type':'application/json'}:{},body:b?JSON.stringify(b):undefined,credentials:'same-origin'});let j=null;try{j=await r.json()}catch(e){}return {s:r.status,j}}
+function pedirCodigo(){return new Promise(ok=>{SRV.lock=true;openModal(`<h2>Acesso Sportbay</h2><p class="sub" style="margin:0 0 12px">Digite o código de acesso da empresa para entrar no sistema de frota.</p><input id="acc" type="password" autocomplete="current-password" placeholder="Código de acesso"><div id="accE" class="err"></div><div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn g" id="accOk">Entrar</button></div>`);
+  const entrar=async()=>{try{const r=await api('POST','/api/login',{code:$('#acc').value});if(r.s===200){SRV.lock=false;closeModal();ok()}else $('#accE').textContent='Código incorreto.'}catch(e){$('#accE').textContent='Sem conexão com o servidor.'}};
+  $('#accOk').onclick=entrar;$('#acc').onkeydown=e=>{if(e.key==='Enter')entrar()};$('#acc').focus()})}
+async function enviar(force){
+  if(!SRV.on)return;const txt=JSON.stringify(DB);if(!force&&txt===SRV.last)return;
+  if(SRV.busy){SRV.pend=true;return}SRV.busy=true;
+  try{const r=await api('PUT','/api/db',{rev:SRV.rev,data:DB});
+    if(r.s===200){SRV.rev=r.j.rev;SRV.last=txt;if(SRV.err){SRV.err=false;toast('Conexão restabelecida. Dados salvos.')}}
+    else if(r.s===409){DB=migrate(r.j.data);SRV.rev=r.j.rev;SRV.last=JSON.stringify(DB);SRV.busy=false;render();toast('Outro usuário alterou os dados ao mesmo tempo. A tela foi atualizada: confira e refaça sua última ação.','r')}
+    else if(r.s===401){location.reload()}
+    else throw new Error(r.s)}
+  catch(e){if(!SRV.err){SRV.err=true;toast('Sem conexão com o servidor. As alterações serão enviadas quando a conexão voltar.','r')}clearTimeout(SRV.t);SRV.t=setTimeout(enviar,5000)}
+  SRV.busy=false;if(SRV.pend){SRV.pend=false;enviar()}}
+async function puxar(){
+  if(!SRV.on||SRV.busy||document.hidden||$('#modal').classList.contains('show')||document.activeElement.matches('input,textarea,select'))return;
+  if(JSON.stringify(DB)!==SRV.last)return enviar();
+  try{const r=await api('GET','/api/rev');if(r.s===200&&r.j.rev>SRV.rev){const d=await api('GET','/api/db');
+    if(d.s===200&&d.j.data&&!SRV.busy&&JSON.stringify(DB)===SRV.last&&!$('#modal').classList.contains('show')){DB=migrate(d.j.data);SRV.rev=d.j.rev;SRV.last=JSON.stringify(DB);render()}}}catch(e){}}
+async function guardaFoto(d){if(!SRV.on)return d;const r=await api('POST','/api/foto',{data:d});if(r.s===200)return r.j.url;throw new Error('foto')}
+async function iniciar(){
+  if(/^https?:$/.test(location.protocol)&&!/github\.io$/.test(location.hostname)){
+    try{let r=await api('GET','/api/db');
+      if(r.s===401){await pedirCodigo();r=await api('GET','/api/db')}
+      if(r.s===200){SRV.on=true;if(r.j.data){DB=migrate(r.j.data);SRV.rev=r.j.rev;SRV.last=JSON.stringify(DB)}else{SRV.rev=0;await enviar(true)}}
+    }catch(e){}
+  }
+  if(!DB.users.find(u=>u.id===S.user&&u.ativo))S.user=(DB.users.find(u=>u.perfil==='gerente'&&u.ativo)||DB.users[0]).id;
+  render();
+  if(SRV.on){setInterval(puxar,10000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)puxar()})}
+}
 const me=()=>DB.users.find(u=>u.id===S.user)||DB.users[0];
 if(!DB.users.find(u=>u.id===S.user&&u.ativo))S.user=(DB.users.find(u=>u.perfil==='gerente'&&u.ativo)||DB.users[0]).id;
 const can=a=>!!(DB.perm[me().perfil]||{})[a];
@@ -424,8 +458,8 @@ function maisMenu(items,naBarra){
 // ============ modal ============
 function openModal(h){$('#mbox').innerHTML=h;$('#modal').classList.add('show')}
 function closeModal(){$('#modal').classList.remove('show')}
-$('#modal').onclick=e=>{if(e.target.id==='modal')closeModal()};
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+$('#modal').onclick=e=>{if(e.target.id==='modal'&&!SRV.lock)closeModal()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!SRV.lock)closeModal()});
 function confirmar(msg,fn,btn='Confirmar',cls='g'){openModal(`<h2>Confirmar</h2><p>${msg}</p><div class="row" style="justify-content:flex-end;margin-top:16px"><button class="btn" onclick="closeModal()">Voltar</button><button class="btn ${cls}" id="cOk">${btn}</button></div>`);$('#cOk').onclick=()=>{closeModal();fn()}}
 function foto(src){openModal(`<h2>Foto <button class="x" onclick="closeModal()">×</button></h2><div class="big"><img src="${src}" alt="Foto"></div>`)}
 function compress(file,max=900,q=.6){return new Promise((ok,no)=>{const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const s=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',q))};im.onerror=no;im.src=fr.result};fr.onerror=no;fr.readAsDataURL(file)})}
@@ -663,7 +697,7 @@ function bCheck(){
   const cnt=()=>{const a=f.querySelectorAll('.ci input'),o=[...a].filter(x=>x.checked).length;$('#ckCnt').textContent=`${o}/${a.length} OK`;$('#ckCnt').className='chip '+(o===a.length?'g':'')};cnt();
   f.querySelectorAll('.ci input').forEach(c=>c.onchange=()=>{c.closest('.ci').classList.toggle('ok',c.checked);cnt()});
   $('#ckAll').onclick=()=>{f.querySelectorAll('.ci input').forEach(c=>{c.checked=true;c.closest('.ci').classList.add('ok')});cnt()};
-  $('#ckF').onchange=async e=>{for(const fl of e.target.files){try{ckFotos.push(await compress(fl,800,.55))}catch(x){toast('Não foi possível ler uma das fotos.','r')}}e.target.value='';pics()};
+  $('#ckF').onchange=async e=>{for(const fl of e.target.files){try{ckFotos.push(await guardaFoto(await compress(fl,800,.55)));pics()}catch(x){toast('Não foi possível enviar uma das fotos. Tente de novo.','r')}}e.target.value='';pics()};
   f.onsubmit=e=>{e.preventDefault();const d=new FormData(f),err=t=>$('#ckErr').textContent=t;
     const itens={};f.querySelectorAll('.ci input').forEach(c=>itens[c.value]=c.checked);
     const falt=Object.values(itens).filter(x=>!x).length,obs=(d.get('obs')||'').trim(),k=d.get('km');
@@ -732,7 +766,7 @@ function formVeic(f){
   <div><label class="l">Próxima revisão (data)</label><input type="date" name="prevData" value="${f.prevData}"></div><div><label class="l">Próxima revisão (km)</label><input type="number" name="prevKm" value="${f.prevKm}"></div></div>
   <div id="vErr" class="err"></div>
   <div class="row" style="justify-content:flex-end;margin-top:14px">${!nv&&can('frota')?'<button type="button" class="btn ro" id="vDel">Excluir</button>':''}<span class="sp"></span><button class="btn g">Salvar</button></div></form>`);
-  $('#vF').onchange=async e=>{const fl=e.target.files[0];if(!fl)return;ft=await compress(fl,900,.6);const p=$('#vPh');p.style.backgroundImage=`url(${ft})`;p.firstChild.nodeType===3||p.querySelector('svg')?p.childNodes.forEach(n=>{if(n.tagName!=='INPUT')n.remove?.()}):0};
+  $('#vF').onchange=async e=>{const fl=e.target.files[0];if(!fl)return;try{ft=await guardaFoto(await compress(fl,900,.6))}catch(x){return toast('Não foi possível enviar a foto. Tente de novo.','r')}const p=$('#vPh');p.style.backgroundImage=`url(${ft})`;p.firstChild.nodeType===3||p.querySelector('svg')?p.childNodes.forEach(n=>{if(n.tagName!=='INPUT')n.remove?.()}):0};
   if($('#vDel'))$('#vDel').onclick=()=>{if(DB.res.some(r=>(r.tracao===f.id||r.apoios.includes(f.id))))return $('#vErr').textContent='Este veículo tem reservas no histórico. Para preservar os registros, altere a situação para "Inativo" em vez de excluir.';
     confirmar(`Excluir ${esc(f.placa)}?`,()=>{DB.fleet=DB.fleet.filter(x=>x.id!==f.id);log(`Excluiu o veículo ${f.placa}`);S.veh='';render()},'Excluir','r')};
   $('#fV').onsubmit=e=>{e.preventDefault();const d=new FormData(e.target),g=k=>(d.get(k)||'').trim();
@@ -806,9 +840,9 @@ function vCfg(){
   <div class="tw"><table><tr><th>Função</th>${Object.values(PERFIS).map(p=>`<th style="text-align:center">${p}</th>`).join('')}</tr>
   ${Object.entries(ACOES).map(([a,n])=>`<tr><td>${n}</td>${Object.keys(PERFIS).map(p=>`<td style="text-align:center"><input type="checkbox" data-p="${p}" data-a="${a}" ${DB.perm[p][a]?'checked':''} ${p==='gerente'&&a==='config'?'disabled':''}></td>`).join('')}</tr>`).join('')}</table></div>
   <div class="row" style="margin-top:12px"><button class="btn sm" id="pRst">Restaurar permissões padrão</button></div></div>
-  <div class="g2"><div class="card"><h2>Backup dos dados</h2><p class="sub">Os dados ficam salvos automaticamente neste navegador (${(bytes/1048576).toFixed(2)} MB usados). Baixe um backup regularmente.</p>
+  <div class="g2"><div class="card"><h2>Backup dos dados</h2><p class="sub">${SRV.on?'Os dados ficam salvos automaticamente no servidor e são compartilhados por toda a equipe. Baixe um backup de vez em quando.':`Os dados ficam salvos automaticamente neste navegador (${(bytes/1048576).toFixed(2)} MB usados). Baixe um backup regularmente.`}</p>
    <div class="row"><button class="btn k" id="bkDl">${ic('dl',18)} Baixar backup</button><label class="btn">Restaurar backup<input type="file" id="bkUp" accept=".json,application/json" style="display:none"></label></div></div>
-   <div class="card"><h2>Dados de exemplo</h2><p class="sub">Substitui todos os dados deste navegador pelos dados de demonstração. Faça um backup antes.</p><button class="btn ro" id="seedB">Restaurar dados de exemplo</button></div></div>
+   <div class="card"><h2>Dados de exemplo</h2><p class="sub">${SRV.on?'<b style="color:var(--r)">Atenção:</b> substitui os dados de <b>toda a equipe</b> pelos dados de demonstração.':'Substitui todos os dados deste navegador pelos dados de demonstração.'} Faça um backup antes.</p><button class="btn ro" id="seedB">Restaurar dados de exemplo</button></div></div>
   <div class="card"><h2>Sobre</h2><p class="sub" style="margin:0">Sistema de Gestão de Frota — Sportbay Powersports · versão 2.0</p></div>`;
 }
 function bCfg(){
@@ -816,11 +850,11 @@ function bCfg(){
   $('#pRst').onclick=()=>confirmar('Restaurar as permissões padrão de todos os perfis?',()=>{DB.perm=JSON.parse(JSON.stringify(PERM_PADRAO));render();toast('Permissões restauradas')});
   $('#bkDl').onclick=()=>{const b=new Blob([JSON.stringify(DB)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`backup-frota-sportbay_${TODAY()}.json`;document.body.appendChild(a);a.click();a.remove();toast('Backup baixado')};
   $('#bkUp').onchange=e=>{const fl=e.target.files[0];if(!fl)return;const fr=new FileReader();fr.onload=()=>{try{const d=JSON.parse(fr.result);if(!Array.isArray(d.res)||!Array.isArray(d.fleet))throw 0;confirmar('Substituir os dados atuais pelo backup selecionado?',()=>{DB=migrate(d);if(!DB.users.find(u=>u.id===S.user))S.user=DB.users[0].id;render();toast('Backup restaurado')})}catch(x){toast('Arquivo de backup inválido.','r')}};fr.readAsText(fl)};
-  $('#seedB').onclick=()=>confirmar('Isso apaga os dados atuais deste navegador e coloca os dados de exemplo. Continuar?',()=>{DB=seed();S.user='u1';render();toast('Dados de exemplo restaurados')},'Substituir dados','r');
+  $('#seedB').onclick=()=>confirmar(SRV.on?'Isso apaga os dados de TODA A EQUIPE no servidor e coloca os dados de exemplo. Continuar?':'Isso apaga os dados atuais deste navegador e coloca os dados de exemplo. Continuar?',()=>{DB=seed();S.user='u1';render();toast('Dados de exemplo restaurados')},'Substituir dados','r');
 }
 
 const V={dash:[vDash],agenda:[vAgenda,bAgenda],nova:[vNova,bNova],aprov:[vAprov,bAprov],check:[vCheck,bCheck],frota:[vFrota,bFrota],users:[vUsers,bUsers],rel:[vRel,bRel],cfg:[vCfg,bCfg]};
-render();
+iniciar();
 setInterval(()=>{if(!$('#modal').classList.contains('show')&&!document.activeElement.matches('input,textarea,select'))render()},60000);
 </script>
 </body>
