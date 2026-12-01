@@ -228,6 +228,11 @@ th{font-size:11px;color:var(--m);text-transform:uppercase;letter-spacing:.05em;f
 #totem .k{background:#151a17;border-radius:1em;padding:.8em 1em;border-left:.35em solid #2a302d}
 #totem .k small{color:#9aa49e;font-size:.95em;font-weight:600}#totem .k b{display:block;font-size:2.8em;font-weight:800;line-height:1.1}
 #totem .k.g{border-color:#04fb05}#totem .k.o{border-color:#ff9f1a}#totem .k.r{border-color:#ff4d4d}#totem .k.b{border-color:#4da3ff}
+#totem .tb2{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:1em}#totem .dg{font-weight:800;color:#04fb05;margin:.6em 0 .1em;font-size:1.05em;text-transform:uppercase;letter-spacing:.04em}#totem .dg:first-of-type{margin-top:0}
+#totem .tnav{display:flex;align-items:center;justify-content:center;gap:.8em;color:#5f6a63;font-size:.95em;position:relative;padding-bottom:.4em}#totem .tnav .on{color:#fff;font-weight:700}
+#totem .tprog{position:absolute;left:30%;right:30%;bottom:0;height:3px;background:#1f2622;border-radius:2px;overflow:hidden}#totem .tprog div{height:100%;background:#04fb05;width:0;animation-name:tprog;animation-timing-function:linear;animation-fill-mode:forwards}
+@keyframes tprog{from{width:0}to{width:100%}}
+body.tvmode #gate,body.tvmode .app{display:none!important}
 #totem .tb{flex:1;min-height:0;display:grid;grid-template-columns:1.25fr 1.25fr 1fr;gap:1em}
 #totem .col{display:flex;flex-direction:column;gap:1em;min-height:0}
 #totem .pn{background:#121614;border-radius:1em;padding:.9em 1em;display:flex;flex-direction:column;min-height:0;overflow:hidden}
@@ -244,7 +249,7 @@ th{font-size:11px;color:var(--m);text-transform:uppercase;letter-spacing:.05em;f
 #totem .fx{position:absolute;right:1em;bottom:.8em;display:flex;gap:.5em;opacity:.25;transition:opacity .2s}#totem .fx:hover{opacity:1}
 #totem .fx button{background:#1f2622;color:#fff;border:0;border-radius:.6em;padding:.5em .9em;font-size:.9em;cursor:pointer}
 #totem .tup{position:absolute;left:1.8em;bottom:.8em;color:#5f6a63;font-size:.85em}
-@media (orientation:portrait){#totem{font-size:clamp(14px,2.1vw,30px)}#totem .tk{grid-template-columns:repeat(3,1fr)}#totem .tb{grid-template-columns:1fr;grid-auto-rows:minmax(0,auto)}#totem .tb>.col:last-child{display:grid;grid-template-columns:1fr 1fr}#totem .tb>.col:last-child>.pn:last-child{grid-column:1/-1}#totem .tk{grid-template-columns:repeat(6,1fr)}#totem .tk .k{grid-column:span 2}#totem .tk .k:nth-child(n+4){grid-column:span 3}}
+@media (orientation:portrait){#totem{font-size:clamp(14px,2.1vw,30px)}#totem .tk{grid-template-columns:repeat(3,1fr)}#totem .tb{grid-template-columns:1fr;grid-auto-rows:minmax(0,auto)}#totem .tb2{grid-template-columns:1fr;grid-auto-rows:1fr}#totem .tb>.col:last-child{display:grid;grid-template-columns:1fr 1fr}#totem .tb>.col:last-child>.pn:last-child{grid-column:1/-1}#totem .tk{grid-template-columns:repeat(6,1fr)}#totem .tk .k{grid-column:span 2}#totem .tk .k:nth-child(n+4){grid-column:span 3}}
 </style>
 </head>
 <body>
@@ -452,6 +457,7 @@ async function puxar(){
     if(d.s===200&&d.j.data&&!SRV.busy&&JSON.stringify(DB)===SRV.last&&!$('#modal').classList.contains('show')){DB=migrate(d.j.data);SRV.rev=d.j.rev;SRV.last=JSON.stringify(DB);render()}}}catch(e){}}
 async function guardaFoto(d){if(!SRV.on)return d;const r=await api('POST','/api/foto',{data:d});if(r.s===200)return r.j.url;throw new Error('foto')}
 async function iniciar(){
+  const tvk=new URLSearchParams(location.search).get('tv');if(tvk)return totemTV(tvk);
   if(/^https?:$/.test(location.protocol)&&!/github\.io$/.test(location.hostname)){
     try{let me0=await api('GET','/api/me');
       if(me0.s===401){const lg=await telaLogin();if(lg.trocar)await telaTrocar(lg.senha,true);fechaGate();me0=await api('GET','/api/me')}
@@ -519,6 +525,7 @@ function notifs(){const m=me(),seen=DB.seen[m.id]||0,n=[];
 const MENU=[['dash','Dashboard','grid','dashboard'],['agenda','Agenda','cal','agenda'],['nova','Novo agendamento','plus','criar'],['aprov','Aprovações','check','aprovar'],['check','Execução','clip','checklist'],['frota','Frota','truck','ver_frota'],['users','Usuários','users','usuarios'],['rel','Relatórios','chart','relatorios'],['cfg','Configurações','cog','config']];
 function go(v,keep){closeModal();S.view=v;if(!keep)S.veh='';render();window.scrollTo(0,0)}
 function render(){
+  if(SRV.tv){tDesenha();return}
   const items=MENU.filter(m=>can(m[3]));
   if(!items.find(m=>m[0]===S.view))S.view=(items[0]||MENU[0])[0];
   const pend=DB.res.filter(r=>r.status==='pendente').length,ck=pendCheck().length;
@@ -733,24 +740,38 @@ function totemEntrar(){S.totem=true;try{history.replaceState(null,'','#totem')}c
 function totemSair(){S.totem=false;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}try{wakeL&&wakeL.release()}catch(e){}$('#totem').classList.remove('on');render()}
 document.addEventListener('visibilitychange',()=>{if(S.totem&&!document.hidden)try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(w=>wakeL=w).catch(()=>{})}catch(e){}});
 document.addEventListener('keydown',e=>{if(S.totem&&e.key==='Escape')totemSair()});
+const TROCA=15;let tPg=0,tIni=Date.now();
 function vTotem(){
   const h=TODAY(),n=nowStr(),d=new Date(),late=atrasados();
-  const nomeM=id=>id?U(id).nome.split(' ')[0]+(U(id).nome.split(' ').length>1?' '+U(id).nome.split(' ').slice(-1)[0][0]+'.':''):'A definir';
+  const nomeM=id=>{if(!id)return 'A definir';const p=U(id).nome.split(' ');return p[0]+(p.length>1?' '+p[p.length-1][0]+'.':'')};
   const vei=r=>r.tracao?F(r.tracao).placa+(r.apoios.length?' + '+r.apoios.map(a=>F(a).placa).join(', '):''):'Veículo a definir';
   const evs=r=>(r.eventos||[]).map(e=>evNome(e.eid)).join(', ');
   const saidas=DB.res.filter(r=>['aprovada','pendente'].includes(r.status)&&(r.saida===h||(r.status==='aprovada'&&dts(r)<n))).sort((a,b)=>dts(a).localeCompare(dts(b)));
   const andam=DB.res.filter(r=>r.status==='em_uso').sort((a,b)=>dte(a).localeCompare(dte(b)));
-  const retHoje=andam.filter(r=>r.retorno<=h).length;
-  const pend=DB.res.filter(r=>r.status==='pendente');
-  const prox=DB.res.filter(r=>['aprovada','pendente'].includes(r.status)&&r.saida>h&&r.saida<=iso(addDays(new Date(),3))).sort((a,b)=>dts(a).localeCompare(dts(b)));
-  const fl=DB.fleet.filter(f=>f.status!=='Inativo'),vs=s=>fl.filter(f=>vStatus(f)===s).length;
-  const al=alertas().filter(a=>a.c==='r');
-  const cap=(l,k,fn)=>l.slice(0,k).map(fn).join('')+(l.length>k?`<div class="more">+ ${l.length-k} na agenda</div>`:'');
-  const pc={Urgente:'r',Alta:'o'};
+  const retHoje=andam.filter(r=>r.retorno<=h).length,pend=DB.res.filter(r=>r.status==='pendente');
+  const lim=iso(addDays(new Date(),7));
+  const prox=DB.res.filter(r=>['aprovada','pendente'].includes(r.status)&&r.saida>h&&r.saida<=lim).sort((a,b)=>dts(a).localeCompare(dts(b)));
+  const fl=DB.fleet.filter(f=>f.status!=='Inativo').sort((a,b)=>a.tipo.localeCompare(b.tipo)||a.placa.localeCompare(b.placa)),vs=s=>fl.filter(f=>vStatus(f)===s).length;
+  const al=alertas();
+  const pc={Urgente:'r',Alta:'o'},VC={'Disponível':'g','Em uso':'b','Manutenção':'o','Bloqueado':'r'};
   const rowS=r=>{const at=late.includes(r);return `<div class="tr"><span class="hr">${r.saida===h?r.horaSaida:brc(r.saida)}</span><div class="tx"><b>${esc(r.chamado)} · ${esc(r.destino)}</b><small>${esc(vei(r))} · ${esc(nomeM(r.motorista))} · ${esc(evs(r))}</small></div><span class="tg ${at?'r':r.status==='pendente'?'o':'g'}">${at?'ATRASADA':r.status==='pendente'?'AGUARDA APROVAÇÃO':(pc[r.prioridade]?r.prioridade.toUpperCase():'APROVADA')}</span></div>`};
   const rowA=r=>{const t=(r.eventos||[]).length,f=(r.eventos||[]).filter(e=>e.status==='concluido').length,at=late.includes(r),an=(r.eventos||[]).find(e=>e.status==='andamento');
     return `<div class="tr"><span class="hr">${r.retorno===h?r.horaRetorno:brc(r.retorno)}</span><div class="tx"><b>${esc(r.chamado)} · ${esc(r.destino)}</b><small>${esc(vei(r))} · ${esc(nomeM(r.motorista))}${an?' · em: '+esc(evNome(an.eid)):''}</small><div class="tbar"><div class="bf" style="width:${t?Math.round(f/t*100):0}%"></div></div></div><span class="tg ${at?'r':'b'}">${at?'RETORNO ATRASADO':`${f}/${t} EVENTOS`}</span></div>`};
-  const rowP=r=>`<div class="tr"><span class="hr" style="font-size:1.15em">${DS[parse(r.saida).getDay()]} ${brc(r.saida)}</span><div class="tx"><b>${esc(r.chamado)} · ${esc(r.destino)}</b><small>${r.horaSaida} · ${esc(vei(r))}</small></div><span class="tg ${r.status==='pendente'?'o':'g'}">${r.status==='pendente'?'PENDENTE':'OK'}</span></div>`;
+  const rowP=r=>`<div class="tr"><span class="hr">${r.horaSaida}</span><div class="tx"><b>${esc(r.chamado)} · ${esc(r.destino)}</b><small>${esc(vei(r))} · ${esc(nomeM(r.motorista))} · ${esc(evs(r))}</small></div><span class="tg ${r.status==='pendente'?'o':pc[r.prioridade]||'g'}">${r.status==='pendente'?'PENDENTE':(pc[r.prioridade]?r.prioridade.toUpperCase():'APROVADA')}</span></div>`;
+  const rowF=f=>{const st=vStatus(f),im=impedimentos(f).map(x=>x.txt).join(' · ');return `<div class="tr" style="grid-template-columns:7em 1fr auto"><span class="hr" style="font-size:1.2em">${esc(f.placa)}</span><div class="tx"><b>${esc(vNome(f))}</b><small>${f.tipo}${im?' · '+esc(im):''}</small></div><span class="tg ${VC[st]||''}">${st.toUpperCase()}</span></div>`};
+  const fatia=(l,k,i)=>l.slice(i*k,(i+1)*k),np=(l,k)=>Math.max(1,Math.ceil(l.length/k));
+  const pn=(t,c,body,em)=>`<div class="pn f"><h3>${t}${c!==''?` <i>${c}</i>`:''}</h3>${body||`<div class="em">${em}</div>`}</div>`;
+  // monta as páginas
+  const pags=[];
+  const nh=Math.max(np(saidas,7),np(andam,6));
+  for(let i=0;i<nh;i++)pags.push({nome:'Hoje',sub:nh>1?`${i+1}/${nh}`:'',html:`<div class="tb2">${pn('Saídas de hoje',saidas.length,fatia(saidas,7,i).map(rowS).join(''),i?'—':'Nenhuma saída programada para hoje.')}${pn('Em andamento',andam.length,fatia(andam,6,i).map(rowA).join(''),i?'—':'Nenhum veículo em rota agora.')}</div>`});
+  const dias=[...new Set(prox.map(r=>r.saida))],blocos=dias.map(dd=>`<div class="dg">${DS[parse(dd).getDay()]} ${brc(dd)}</div>`+prox.filter(r=>r.saida===dd).map(rowP).join(''));
+  // distribui os dias em páginas de até ~12 linhas, 2 colunas
+  const pgP=[];let cur=[[],[]],cnt=[0,0];dias.forEach((dd,i)=>{const sz=1+prox.filter(r=>r.saida===dd).length;let c=cnt[0]<=cnt[1]?0:1;if(cnt[c]+sz>7&&cnt[c]>0){c=1-c;if(cnt[c]+sz>7&&cnt[c]>0){pgP.push(cur);cur=[[],[]];cnt=[0,0];c=0}}cur[c].push(blocos[i]);cnt[c]+=sz});pgP.push(cur);
+  pgP.forEach((cl,i)=>pags.push({nome:'Próximos 7 dias',sub:pgP.length>1?`${i+1}/${pgP.length}`:'',html:`<div class="tb2"><div class="pn f"><h3>Próximos 7 dias <i>${prox.length}</i></h3>${cl[0].join('')||'<div class="em">Nada programado para os próximos dias.</div>'}</div><div class="pn f"><h3>&nbsp;</h3>${cl[1].join('')}</div></div>`}));
+  const nf=Math.max(np(fl,8),np(al,6));
+  for(let i=0;i<nf;i++)pags.push({nome:'Frota e alertas',sub:nf>1?`${i+1}/${nf}`:'',html:`<div class="tb2">${pn(`Frota · <span style="color:#04fb05">${vs('Disponível')} disp.</span> · <span style="color:#4da3ff">${vs('Em uso')} em uso</span> · <span style="color:#ff9f1a">${vs('Manutenção')} manut.</span> · <span style="color:#ff4d4d">${vs('Bloqueado')} bloq.</span>`,'',fatia(fl,8,i).map(rowF).join(''),'Nenhum veículo cadastrado.')}${pn('Alertas',al.length,fatia(al,6,i).map(a=>`<div class="tal"><span style="color:${a.c==='r'?'#ff6b6b':'#ff9f1a'}">⚠</span><span>${esc(a.txt)}</span></div>`).join(''),i?'—':'Tudo em dia.')}</div>`});
+  const pg=tPg%pags.length,P=pags[pg],dec=Math.min(TROCA,(Date.now()-tIni)/1000);
   const hora=pad(d.getHours())+':'+pad(d.getMinutes());
   return `<div class="tth"><img src="logo.png" alt="SPORTBAY"><span class="tt">Painel de Logística</span><div class="ck"><b>${hora}</b><small>${['Domingo','Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado'][d.getDay()]}, ${d.getDate()} de ${MS[d.getMonth()].toLowerCase()} de ${d.getFullYear()}</small></div></div>
    <div class="tk">
@@ -760,19 +781,23 @@ function vTotem(){
     <div class="k ${pend.some(r=>r.prioridade==='Urgente')?'r':pend.length?'o':''}"><small>Aguardando aprovação</small><b>${pend.length}</b></div>
     <div class="k ${late.length?'r':'g'}"><small>Atrasos</small><b>${late.length}</b></div>
    </div>
-   <div class="tb">
-    <div class="col"><div class="pn f"><h3>Saídas de hoje <i>${saidas.length}</i></h3>${cap(saidas,8,rowS)||'<div class="em">Nenhuma saída programada para hoje.</div>'}</div></div>
-    <div class="col"><div class="pn f"><h3>Em andamento <i>${andam.length}</i></h3>${cap(andam,7,rowA)||'<div class="em">Nenhum veículo em rota agora.</div>'}</div></div>
-    <div class="col">
-     <div class="pn"><h3>Próximos 3 dias <i>${prox.length}</i></h3>${cap(prox,4,rowP)||'<div class="em">Nada programado.</div>'}</div>
-     <div class="pn"><h3>Frota</h3><div class="tr" style="grid-template-columns:repeat(4,1fr);text-align:center;border:0"><div><b style="font-size:2em;color:#04fb05">${vs('Disponível')}</b><small style="display:block;color:#a9b2ac">Disponíveis</small></div><div><b style="font-size:2em;color:#4da3ff">${vs('Em uso')}</b><small style="display:block;color:#a9b2ac">Em uso</small></div><div><b style="font-size:2em;color:#ff9f1a">${vs('Manutenção')}</b><small style="display:block;color:#a9b2ac">Manutenção</small></div><div><b style="font-size:2em;color:#ff4d4d">${vs('Bloqueado')}</b><small style="display:block;color:#a9b2ac">Bloqueados</small></div></div></div>
-     <div class="pn f"><h3>Alertas <i style="background:${al.length?'#ff4d4d':'#04fb05'}">${al.length}</i></h3>${al.slice(0,5).map(a=>`<div class="tal">⚠<span>${esc(a.txt)}</span></div>`).join('')||'<div class="em">Tudo em dia.</div>'}</div>
-    </div>
-   </div>
-   <div class="tup">Atualizado às ${hora}${SRV.on?' · atualização automática':''}</div>
-   <div class="fx"><button onclick="document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>{})">Tela cheia</button><button onclick="totemSair()">Sair do totem</button></div>`;
+   ${P.html}
+   <div class="tnav">${pags.map((x,i)=>i===pg?`<span class="on">${x.nome}${x.sub?' '+x.sub:''}</span>`:`<span>•</span>`).join('')}<div class="tprog"><div style="animation-duration:${TROCA}s;animation-delay:-${dec.toFixed(1)}s"></div></div></div>
+   <div class="tup">Atualizado às ${hora}</div>
+   <div class="fx"><button onclick="document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>{})">Tela cheia</button>${SRV.tv?'':'<button onclick="totemSair()">Sair do totem</button>'}</div>`;
 }
-setInterval(()=>{if(S.totem)$('#totem').innerHTML=vTotem()},20000);
+const tDesenha=()=>{if(S.totem)$('#totem').innerHTML=vTotem()};
+setInterval(()=>{if(S.totem){tPg++;tIni=Date.now();tDesenha()}},TROCA*1000);
+setInterval(()=>{if(S.totem&&Date.now()-tIni>3000)tDesenha()},30000);
+// ----- totem sem usuário: link com chave (?tv=CHAVE) -----
+async function totemTV(k){
+  SRV.tv=k;S.totem=true;document.body.classList.add('tvmode');
+  const puxa=async()=>{try{const r=await fetch('/api/totem?k='+encodeURIComponent(k),{cache:'no-store'});
+      if(r.status===200){const j=await r.json();DB=migrate(j.data);$('#totem').classList.add('on');tDesenha()}
+      else{$('#totem').classList.add('on');$('#totem').innerHTML=`<div style="margin:auto;text-align:center"><img src="logo.png" style="height:3em"><h2 style="margin-top:1em">Link do totem inválido ou desativado</h2><p style="color:#9aa49e">Peça ao administrador um novo link em Configurações → Totem / TV.</p></div>`}}catch(e){}};
+  await puxa();setInterval(puxa,15000);
+  try{if('wakeLock' in navigator)navigator.wakeLock.request('screen').then(w=>wakeL=w).catch(()=>{})}catch(e){}
+}
 
 // ============ NOVA RESERVA ============
 function vNova(){
@@ -1172,7 +1197,13 @@ function bRel(){
 function vCfg(){
   let bytes=0;try{bytes=(localStorage.getItem(K)||'').length*2}catch(e){}
   const bq=(DB.cfg&&DB.cfg.bloq)||{doc:true,rev:false};
-  return `<div class="card"><h2>Bloqueios de veículos</h2><p class="sub">Defina quais ocorrências impedem que um veículo seja escolhido na aprovação. O motivo aparece na frota, no painel e no seletor de veículos.</p>
+  const tk=DB.cfg&&DB.cfg.totemKey,tl=tk?location.origin+'/?tv='+tk:'';
+  return `<div class="card"><h2>Totem / TV</h2><p class="sub">Link para deixar o painel aberto numa TV ou totem <b>sem precisar de usuário e senha</b>. Ele só mostra o painel (não permite alterar nada) e funciona até você desativá-lo ou gerar outro.</p>
+  ${tk?`<div class="row" style="gap:8px"><input id="tvL" readonly value="${esc(tl)}" style="flex:1;min-width:220px;font-weight:600"><button class="btn g sm" id="tvC">Copiar link</button><a class="btn sm" href="${esc(tl)}" target="_blank" rel="noopener">Abrir</a></div>
+   <div class="row" style="margin-top:10px;gap:8px"><button class="btn sm" id="tvN">Gerar novo link (desativa o atual)</button><button class="btn sm r" id="tvX">Desativar link</button></div>`
+   :`<button class="btn g" id="tvN">Gerar link do totem</button>`}
+  <p class="muted" style="margin:8px 0 0">Quem tiver o link vê o painel: destinos, placas e primeiros nomes dos motoristas. Se o link vazar, gere um novo.</p></div>
+  <div class="card"><h2>Bloqueios de veículos</h2><p class="sub">Defina quais ocorrências impedem que um veículo seja escolhido na aprovação. O motivo aparece na frota, no painel e no seletor de veículos.</p>
   <label class="ci ${bq.doc?'ok':''}"><input type="checkbox" id="bqDoc" ${bq.doc?'checked':''}><span><b>Documento vencido</b> (licenciamento, seguro, tacógrafo...) ou que vence antes do retorno</span></label>
   <label class="ci ${bq.rev?'ok':''}"><input type="checkbox" id="bqRev" ${bq.rev?'checked':''}><span><b>Revisão preventiva atrasada</b> (por data ou quilometragem)</span></label>
   <p class="muted" style="margin:8px 0 0">Veículos em manutenção ou inativos sempre ficam bloqueados.</p></div>
@@ -1188,6 +1219,10 @@ function vCfg(){
   <div class="card"><h2>Sobre</h2><p class="sub" style="margin:0">Sistema de Gestão de Frota — Sportbay Powersports · versão 2.0</p></div>`;
 }
 function bCfg(){
+  const novaK=()=>{const a=new Uint8Array(18);crypto.getRandomValues(a);return [...a].map(x=>x.toString(16).padStart(2,'0')).join('')};
+  if($('#tvN'))$('#tvN').onclick=()=>{DB.cfg=DB.cfg||{};DB.cfg.totemKey=novaK();log('Gerou um novo link do totem');render();toast('Link do totem gerado')};
+  if($('#tvX'))$('#tvX').onclick=()=>{delete DB.cfg.totemKey;log('Desativou o link do totem');render();toast('Link do totem desativado')};
+  if($('#tvC'))$('#tvC').onclick=()=>{const v=$('#tvL').value;(navigator.clipboard?navigator.clipboard.writeText(v):Promise.reject()).then(()=>toast('Link copiado')).catch(()=>{$('#tvL').select();document.execCommand('copy');toast('Link copiado')})};
   const bqS=()=>{DB.cfg=DB.cfg||{};DB.cfg.bloq={doc:$('#bqDoc').checked,rev:$('#bqRev').checked};log('Alterou as regras de bloqueio de veículos');render();toast('Regras de bloqueio salvas')};
   $('#bqDoc').onchange=bqS;$('#bqRev').onchange=bqS;
   const fEv=e=>{const nv=!e;e=e||{nome:'',ativo:true};

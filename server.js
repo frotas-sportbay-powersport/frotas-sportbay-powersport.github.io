@@ -115,6 +115,22 @@ async function handle(req, res) {
     return send(res, 200, { ok: true }, { 'Set-Cookie': cookieSess(req, '', 0) });
   }
 
+  // painel do totem: sem login, só leitura, com a chave do link
+  if (p === '/api/totem' && req.method === 'GET') {
+    const k = String(url.searchParams.get('k') || '');
+    const d = await dados();
+    const chave = d && d.cfg && d.cfg.totemKey;
+    if (!chave || !/^[a-f0-9]{36}$/.test(k) || !crypto.timingSafeEqual(Buffer.from(k), Buffer.from(String(chave).padEnd(36).slice(0, 36)))) return send(res, 403, { erro: 'link inválido' });
+    const lim = new Date(Date.now() - 2 * 86400000).toISOString().slice(0, 10);
+    const data = {
+      ver: d.ver, cfg: { bloq: (d.cfg || {}).bloq }, eventos: d.eventos || [], perm: {}, log: [], seq: d.seq,
+      users: (d.users || []).map((x) => ({ id: x.id, nome: x.nome, perfil: x.perfil, extras: x.extras, ativo: x.ativo })),
+      fleet: (d.fleet || []).map((f) => ({ id: f.id, placa: f.placa, marca: f.marca, modelo: f.modelo, ano: f.ano, tipo: f.tipo, status: f.status, km: f.km, prevKm: f.prevKm, prevData: f.prevData, docs: (f.docs || []).map((x) => ({ tipo: x.tipo, venc: x.venc })), manut: [] })),
+      res: (d.res || []).filter((r) => ['pendente', 'aprovada', 'em_uso'].includes(r.status) || (r.retorno || '') >= lim).map((r) => ({ id: r.id, chamado: r.chamado, status: r.status, prioridade: r.prioridade, destino: r.destino, saida: r.saida, horaSaida: r.horaSaida, retorno: r.retorno, horaRetorno: r.horaRetorno, tracao: r.tracao, apoios: r.apoios || [], motorista: r.motorista, solicitante: r.solicitante, eventos: (r.eventos || []).map((e) => ({ eid: e.eid, status: e.status, inicio: e.inicio, fim: e.fim })), checklists: [], hist: [], custos: {} })),
+    };
+    return send(res, 200, { data });
+  }
+
   if (p.startsWith('/api/')) {
     const uid = await sessao(req);
     if (!uid) return send(res, 401, { erro: 'login' });
