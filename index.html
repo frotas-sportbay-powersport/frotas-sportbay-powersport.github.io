@@ -248,13 +248,19 @@ body.tvmode #gate,body.tvmode .app{display:none!important}
 #totem .tal{display:flex;gap:.6em;align-items:flex-start;padding:.45em 0;border-top:1px solid #1f2622;font-size:.98em}#totem .tal:first-of-type{border-top:0}#totem .tal b{color:#ff6b6b}
 #totem .fx{position:absolute;right:1em;bottom:.8em;display:flex;gap:.5em;opacity:.25;transition:opacity .2s}#totem .fx:hover{opacity:1}
 #totem .fx button{background:#1f2622;color:#fff;border:0;border-radius:.6em;padding:.5em .9em;font-size:.9em;cursor:pointer}
+#totem .kat{cursor:pointer;animation:tpiscak 1.1s ease-in-out infinite;position:relative}#totem .kat small{color:#fff}#totem .kat .kd{position:absolute;right:1em;bottom:.9em;font-size:.9em;font-weight:700;opacity:.9}
+@keyframes tpiscak{0%,100%{background:#ff2d2d;box-shadow:0 0 0 0 rgba(255,45,45,.7)}50%{background:#5a0000;box-shadow:0 0 0 .45em rgba(255,45,45,0)}}
 #totem .tatr{position:absolute;left:1.8em;bottom:.7em;max-width:34%;background:#ff2d2d;color:#fff;border-radius:.8em;padding:.4em .9em;font-weight:800;font-size:1em;display:flex;gap:.5em;align-items:center;cursor:pointer;animation:tpisca 1.1s ease-in-out infinite;z-index:3;border:0;text-align:left;font-family:inherit}#totem .tatr small{display:block;font-weight:600;font-size:.8em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#totem .tatr .ic{font-size:1.4em;line-height:1}
 @keyframes tpisca{0%,100%{background:#ff2d2d;box-shadow:0 0 0 0 rgba(255,45,45,.7)}50%{background:#7a0000;box-shadow:0 0 0 .5em rgba(255,45,45,0)}}
 @media (orientation:portrait){#totem .tatr{max-width:60%}}
 #totem .tov{position:absolute;inset:0;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;z-index:5}
 #totem .tovb{background:#151a17;border:2px solid #ff2d2d;border-radius:1.2em;padding:1.2em 1.4em;width:min(70em,92%);max-height:86%;overflow:auto}
 #totem .tovb h2{margin:0 0 .6em;display:flex;align-items:center;gap:.5em;color:#ff6b6b;font-size:1.5em}#totem .tovb h2 button{margin-left:auto;background:#2a302d;color:#fff;border:0;border-radius:.6em;padding:.4em .9em;font-size:.65em;cursor:pointer;font-family:inherit}
-#totem .tovb .tr{grid-template-columns:7em 1fr auto}
+#totem .tcd{border-top:1px solid #2a302d;padding:.9em 0}#totem .tcd:first-of-type{border-top:0;padding-top:.2em}
+#totem .tc1{display:flex;flex-wrap:wrap;gap:.5em;align-items:center}#totem .tc1 b{font-size:1.5em;margin-right:.3em}
+#totem .tc2{font-size:1.35em;font-weight:800;margin:.35em 0 .5em}
+#totem .tc3{display:grid;grid-template-columns:9em 1fr;gap:.8em;padding:.22em 0;font-size:1.02em}#totem .tc3 span{color:#9aa49e}#totem .tc3 b{font-weight:600;white-space:normal;word-break:break-word}
+@media (orientation:portrait){#totem .tovb{width:94%;max-height:90%}#totem .tc3{grid-template-columns:8em 1fr;gap:.6em}}
 #totem .tup{position:absolute;right:13em;bottom:.8em;color:#5f6a63;font-size:.85em}
 @media (orientation:portrait){#totem{font-size:clamp(14px,2.1vw,30px)}#totem .tk{grid-template-columns:repeat(3,1fr)}#totem .tb{grid-template-columns:1fr;grid-auto-rows:minmax(0,auto)}#totem .tb2{grid-template-columns:1fr;grid-auto-rows:1fr}#totem .tb>.col:last-child{display:grid;grid-template-columns:1fr 1fr}#totem .tb>.col:last-child>.pn:last-child{grid-column:1/-1}#totem .tk{grid-template-columns:repeat(6,1fr)}#totem .tk .k{grid-column:span 2}#totem .tk .k:nth-child(n+4){grid-column:span 3}}
 </style>
@@ -786,15 +792,26 @@ function vTotem(){
     <div class="k b"><small>Em andamento</small><b>${andam.length}</b></div>
     <div class="k ${retHoje?'b':''}"><small>Retornos previstos hoje</small><b>${retHoje}</b></div>
     <div class="k ${pend.some(r=>r.prioridade==='Urgente')?'r':pend.length?'o':''}"><small>Aguardando aprovação</small><b>${pend.length}</b></div>
-    <div class="k ${late.length?'r':'g'}"><small>Atrasos</small><b>${late.length}</b></div>
+    ${late.length?`<div class="k r kat" onclick="tAtr(1)" title="Ver atrasos"><small>⚠ Atrasos · toque para ver</small><b>${late.length}</b><small class="kd">${late.slice(0,2).map(r=>esc(r.chamado)).join(', ')}${late.length>2?` +${late.length-2}`:''}</small></div>`:`<div class="k g"><small>Atrasos</small><b>0</b></div>`}
    </div>
    ${P.html}
    ${late.length?(()=>{const mins=r=>{const t=r.status==='aprovada'?dts(r):dte(r),m=Math.max(1,Math.round((Date.now()-new Date(t))/6e4));return m<60?m+' min':m<1440?Math.floor(m/60)+' h'+(m%60?' '+(m%60)+' min':''):Math.floor(m/1440)+' dia(s)'};
      const bt=`<button class="tatr" onclick="tAtr(1)" title="Ver atrasos"><span class="ic">⚠</span><span>${late.length} ${late.length>1?'ATRASOS':'ATRASO'} · ver<small>${late.slice(0,2).map(r=>esc(r.chamado)).join(', ')}${late.length>2?` +${late.length-2}`:''}</small></span></button>`;
+     const dur=r=>{const t=r.status==='aprovada'?dts(r):dte(r),m=Math.max(1,Math.round((Date.now()-new Date(t))/6e4)),d=Math.floor(m/1440),h=Math.floor(m%1440/60),mi=m%60;return [d?d+(d>1?' dias':' dia'):'',h?h+' h':'',!d&&mi?mi+' min':''].filter(Boolean).join(' e ')};
      const ov=S.tAtr?`<div class="tov" onclick="if(event.target===this)tAtr(0)"><div class="tovb"><h2>⚠ ${late.length} ${late.length>1?'agendamentos atrasados':'agendamento atrasado'}<button onclick="tAtr(0)">Fechar ✕</button></h2>
-       ${late.slice().sort((x,y)=>(x.status==='aprovada'?dts(x):dte(x)).localeCompare(y.status==='aprovada'?dts(y):dte(y))).map(r=>`<div class="tr"><span class="hr" style="font-size:1.2em">${esc(r.chamado)}</span><div class="tx"><b>${esc(r.destino)}</b><small>${r.status==='aprovada'?`Saída prevista ${brc(r.saida)} às ${r.horaSaida} — nenhum evento iniciado`:`Retorno previsto ${brc(r.retorno)} às ${r.horaRetorno} — ainda em andamento`}</small><small>${esc(vei(r))} · Motorista: ${esc(r.motorista?U(r.motorista).nome:'a definir')} · ${esc(evs(r))}</small></div><span class="tg r">${r.status==='aprovada'?'SAÍDA':'RETORNO'} HÁ ${mins(r).toUpperCase()}</span></div>`).join('')}
-       <p style="color:#9aa49e;margin:.8em 0 0;font-size:.9em">Fecha sozinho em 45 segundos.</p></div></div>`:'';
-     return bt+ov})():''}
+       ${late.slice().sort((x,y)=>(x.status==='aprovada'?dts(x):dte(x)).localeCompare(y.status==='aprovada'?dts(y):dte(y))).map(r=>{const an=(r.eventos||[]).find(e=>e.status==='andamento'),fz=(r.eventos||[]).filter(e=>e.status==='concluido').length;
+        return `<div class="tcd"><div class="tc1"><b>${esc(r.chamado)}</b><span class="tg r">${r.status==='aprovada'?'SAÍDA ATRASADA':'RETORNO ATRASADO'} HÁ ${dur(r).toUpperCase()}</span>${r.prioridade?`<span class="tg ${({Urgente:'r',Alta:'o'})[r.prioridade]||''}">PRIORIDADE ${r.prioridade.toUpperCase()}</span>`:''}</div>
+         <div class="tc2">${esc(r.destino)}</div>
+         <div class="tc3"><span>Saída prevista</span><b>${DS[parse(r.saida).getDay()]} ${brc(r.saida)} às ${r.horaSaida}</b></div>
+         <div class="tc3"><span>Retorno previsto</span><b>${DS[parse(r.retorno).getDay()]} ${brc(r.retorno)} às ${r.horaRetorno}</b></div>
+         <div class="tc3"><span>Situação</span><b>${r.status==='aprovada'?'Aprovado, mas nenhum evento foi iniciado':`Em andamento — ${fz} de ${(r.eventos||[]).length} eventos finalizados${an?`, agora em "${esc(evNome(an.eid))}"`:''}`}</b></div>
+         <div class="tc3"><span>Veículos</span><b>${esc(vei(r))}</b></div>
+         <div class="tc3"><span>Motorista</span><b>${esc(r.motorista?U(r.motorista).nome:'A definir')}</b></div>
+         <div class="tc3"><span>Solicitante</span><b>${esc(r.solicitante?U(r.solicitante).nome:'—')}</b></div>
+         <div class="tc3"><span>Eventos</span><b>${esc(evs(r))||'—'}</b></div>
+         ${r.obs?`<div class="tc3"><span>Observações</span><b>${esc(r.obs)}</b></div>`:''}</div>`}).join('')}
+       <p style="color:#9aa49e;margin:.8em 0 0;font-size:.9em">Toque fora ou em Fechar para voltar. Fecha sozinho em 45 segundos.</p></div></div>`:'';
+     return ov})():''}
    <div class="tnav">${pags.map((x,i)=>i===pg?`<span class="on">${x.nome}${x.sub?' '+x.sub:''}</span>`:`<span>•</span>`).join('')}<div class="tprog"><div style="animation-duration:${TROCA}s;animation-delay:-${dec.toFixed(1)}s"></div></div></div>
    <div class="tup">Atualizado às ${hora}</div>
    <div class="fx"><button onclick="document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>{})">Tela cheia</button>${SRV.tv?'':'<button onclick="totemSair()">Sair do totem</button>'}</div>`;

@@ -128,7 +128,7 @@ async function handle(req, res) {
       ver: d.ver, cfg: { bloq: (d.cfg || {}).bloq }, eventos: d.eventos || [], perm: {}, log: [], seq: d.seq,
       users: (d.users || []).map((x) => ({ id: x.id, nome: x.nome, perfil: x.perfil, extras: x.extras, ativo: x.ativo })),
       fleet: (d.fleet || []).map((f) => ({ id: f.id, placa: f.placa, marca: f.marca, modelo: f.modelo, ano: f.ano, tipo: f.tipo, status: f.status, km: f.km, prevKm: f.prevKm, prevData: f.prevData, docs: (f.docs || []).map((x) => ({ tipo: x.tipo, venc: x.venc })), manut: [] })),
-      res: (d.res || []).filter((r) => ['pendente', 'aprovada', 'em_uso'].includes(r.status) || (r.retorno || '') >= lim).map((r) => ({ id: r.id, chamado: r.chamado, status: r.status, prioridade: r.prioridade, destino: r.destino, saida: r.saida, horaSaida: r.horaSaida, retorno: r.retorno, horaRetorno: r.horaRetorno, tracao: r.tracao, apoios: r.apoios || [], motorista: r.motorista, solicitante: r.solicitante, eventos: (r.eventos || []).map((e) => ({ eid: e.eid, status: e.status, inicio: e.inicio, fim: e.fim })), checklists: [], hist: [], custos: {} })),
+      res: (d.res || []).filter((r) => ['pendente', 'aprovada', 'em_uso'].includes(r.status) || (r.retorno || '') >= lim).map((r) => ({ id: r.id, chamado: r.chamado, obs: r.obs, status: r.status, prioridade: r.prioridade, destino: r.destino, saida: r.saida, horaSaida: r.horaSaida, retorno: r.retorno, horaRetorno: r.horaRetorno, tracao: r.tracao, apoios: r.apoios || [], motorista: r.motorista, solicitante: r.solicitante, eventos: (r.eventos || []).map((e) => ({ eid: e.eid, status: e.status, inicio: e.inicio, fim: e.fim })), checklists: [], hist: [], custos: {} })),
     };
     return send(res, 200, { data, v: VERSAO });
   }
