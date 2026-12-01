@@ -217,6 +217,34 @@ th{font-size:11px;color:var(--m);text-transform:uppercase;letter-spacing:.05em;f
   .card{border:1px solid #ccc;break-inside:avoid}
   .prt{display:block;margin-bottom:12px}
 }
+
+/* ===== TOTEM ===== */
+#totem{display:none;position:fixed;inset:0;z-index:200;background:#0b0d0c;color:#fff;font-size:clamp(14px,1.05vw,26px);overflow:hidden;padding:1.4em 1.8em;flex-direction:column;gap:1em}
+#totem.on{display:flex}
+#totem .tth{display:flex;align-items:center;gap:1.2em;border-bottom:2px solid #1f2622;padding-bottom:.8em}
+#totem .tth img{height:2.6em}#totem .tth .tt{font-size:1.5em;font-weight:800;color:#cfd6d2}
+#totem .tth .ck{margin-left:auto;text-align:right}#totem .tth .ck b{font-size:3em;font-weight:800;line-height:1;letter-spacing:.02em;font-variant-numeric:tabular-nums}#totem .tth .ck small{display:block;color:#9aa49e;font-size:1.05em;margin-top:.2em}
+#totem .tk{display:grid;grid-template-columns:repeat(5,1fr);gap:.9em}
+#totem .k{background:#151a17;border-radius:1em;padding:.8em 1em;border-left:.35em solid #2a302d}
+#totem .k small{color:#9aa49e;font-size:.95em;font-weight:600}#totem .k b{display:block;font-size:2.8em;font-weight:800;line-height:1.1}
+#totem .k.g{border-color:#04fb05}#totem .k.o{border-color:#ff9f1a}#totem .k.r{border-color:#ff4d4d}#totem .k.b{border-color:#4da3ff}
+#totem .tb{flex:1;min-height:0;display:grid;grid-template-columns:1.25fr 1.25fr 1fr;gap:1em}
+#totem .col{display:flex;flex-direction:column;gap:1em;min-height:0}
+#totem .pn{background:#121614;border-radius:1em;padding:.9em 1em;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+#totem .pn.f{flex:1}
+#totem .pn h3{margin:0 0 .6em;font-size:1.15em;text-transform:uppercase;letter-spacing:.06em;color:#04fb05;display:flex;align-items:center;gap:.5em}#totem .pn h3 i{font-style:normal;background:#04fb05;color:#000;border-radius:999px;padding:0 .55em;font-size:.85em}
+#totem .tr{display:grid;grid-template-columns:4.2em 1fr auto;gap:.2em .8em;align-items:center;padding:.55em 0;border-top:1px solid #1f2622}#totem .tr:first-of-type{border-top:0}
+#totem .tr .hr{font-size:1.5em;font-weight:800;font-variant-numeric:tabular-nums}#totem .tr .tx{min-width:0}#totem .tr .tx b{display:block;font-size:1.12em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#totem .tr .tx small{display:block;color:#a9b2ac;font-size:.92em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#totem .tg{font-size:.82em;font-weight:800;border-radius:.5em;padding:.2em .6em;white-space:nowrap;background:#2a302d;color:#dfe5e1}
+#totem .tg.g{background:#04fb05;color:#000}#totem .tg.o{background:#ff9f1a;color:#000}#totem .tg.r{background:#ff4d4d;color:#fff}#totem .tg.b{background:#4da3ff;color:#000}
+#totem .tbar{height:.4em;background:#2a302d;border-radius:1em;margin-top:.35em;overflow:hidden}#totem .tbar .bf{height:100%;background:#04fb05;border-radius:1em}
+#totem .em{color:#7f8a83;padding:.6em 0;font-size:1em}
+#totem .more{color:#9aa49e;font-size:.9em;margin-top:.4em}
+#totem .tal{display:flex;gap:.6em;align-items:flex-start;padding:.45em 0;border-top:1px solid #1f2622;font-size:.98em}#totem .tal:first-of-type{border-top:0}#totem .tal b{color:#ff6b6b}
+#totem .fx{position:absolute;right:1em;bottom:.8em;display:flex;gap:.5em;opacity:.25;transition:opacity .2s}#totem .fx:hover{opacity:1}
+#totem .fx button{background:#1f2622;color:#fff;border:0;border-radius:.6em;padding:.5em .9em;font-size:.9em;cursor:pointer}
+#totem .tup{position:absolute;left:1.8em;bottom:.8em;color:#5f6a63;font-size:.85em}
+@media (orientation:portrait){#totem{font-size:clamp(14px,2.1vw,30px)}#totem .tk{grid-template-columns:repeat(3,1fr)}#totem .tb{grid-template-columns:1fr;grid-auto-rows:minmax(0,auto)}#totem .tb>.col:last-child{display:grid;grid-template-columns:1fr 1fr}#totem .tb>.col:last-child>.pn:last-child{grid-column:1/-1}#totem .tk{grid-template-columns:repeat(6,1fr)}#totem .tk .k{grid-column:span 2}#totem .tk .k:nth-child(n+4){grid-column:span 3}}
 </style>
 </head>
 <body>
@@ -236,6 +264,7 @@ th{font-size:11px;color:var(--m);text-transform:uppercase;letter-spacing:.05em;f
 </div>
 <nav id="bnav"></nav>
 <button class="fab" id="fab" aria-label="Novo agendamento"></button>
+<div id="totem"></div>
 <div class="modal" id="modal"><div class="box" id="mbox"></div></div>
 <div class="toast" id="toast"></div>
 
@@ -362,7 +391,8 @@ function mig3(d){
 const K='frota_db',KS='frota_ui2';
 const load=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
 let DB=migrate(load(K));
-let S=Object.assign({user:'',view:'dash',agMode:'semana',agData:TODAY(),fMot:'',fVei:'',fSit:'',passadas:false,veh:'',ckRes:'',ckEv:'',relDe:'',relAte:'',aprF:''},load(KS)||{});
+let S=Object.assign({totem:false,user:'',view:'dash',agMode:'semana',agData:TODAY(),fMot:'',fVei:'',fSit:'',passadas:false,veh:'',ckRes:'',ckEv:'',relDe:'',relAte:'',aprF:''},load(KS)||{});
+if(location.hash==='#totem')S.totem=true;
 function save(){try{localStorage.setItem(KS,JSON.stringify(S));if(!SRV.on)localStorage.setItem(K,JSON.stringify(DB))}catch(e){toast('Armazenamento do navegador cheio. Faça um backup e remova fotos antigas.','r');return false}
   if(SRV.on){clearTimeout(SRV.t);SRV.t=setTimeout(enviar,350)}return true}
 // ============ servidor (dados compartilhados) ============
@@ -497,7 +527,7 @@ function render(){
   $('#snav').innerHTML=nav;$('#mnav').innerHTML=nav;
   const m=me();
   const ub=`<span class="av">${ini(m.nome)}</span><div><b>${esc(m.nome)}</b><small>${perfisTxt(m)}</small></div>`;
-  $('#ubtn').innerHTML=ub;$('#sme').innerHTML=`<button class="ub" style="width:100%;border-color:#232a25;color:#fff" onclick="trocarUser()">${ub.replace('<small>','<small style="color:#8a948d">')}</button>`;
+  $('#ubtn').innerHTML=ub;$('#sme').innerHTML=`<button class="ub" style="width:100%;border-color:#232a25;color:#fff" onclick="trocarUser()">${ub.replace('<small>','<small style="color:#8a948d">')}</button><button class="ub" style="width:100%;border-color:#232a25;color:#cfd6d2;margin-top:8px;justify-content:center;font-weight:700" onclick="totemEntrar()">📺 Modo totem (TV)</button>`;
   const nn=notifs().length;$('#bell').innerHTML=ic('bell')+(nn?`<i>${nn>99?'99+':nn}</i>`:'');
   $('#ptitle').textContent=(MENU.find(x=>x[0]===S.view)||[0,''])[1];
   const tit=(MENU.find(x=>x[0]===S.view)||[0,''])[1];
@@ -511,6 +541,7 @@ function render(){
   $('#bMais').onclick=()=>maisMenu(items,naBarra);
   $('#fab').classList.toggle('show',['dash','agenda'].includes(S.view)&&can('criar'));
   const on=$('#mnav button.on');if(on)on.scrollIntoView({inline:'center',block:'nearest'});
+  const tt=$('#totem');tt.classList.toggle('on',!!S.totem);if(S.totem)tt.innerHTML=vTotem();
   save();
 }
 document.addEventListener('click',e=>{
@@ -552,6 +583,7 @@ function maisMenu(items,naBarra){
   openModal(`<h2>Menu <button class="x" onclick="closeModal()">×</button></h2><div class="sheet">
   <div class="li" id="mUser"><span class="av">${ini(m.nome)}</span><div class="tx"><b>${esc(m.nome)}</b><small>${perfisTxt(m)} · ${SRV.on?'minha conta e sair':'toque para trocar de usuário'}</small></div></div>
   ${items.filter(x=>!naBarra.includes(x[0])).map(([k,n,i])=>`<div class="li" data-v="${k}"><span class="th" style="width:40px;height:40px;background:#f2f4f3;color:var(--t)">${ic(i,20)}</span><div class="tx"><b>${n}</b></div>${k==='aprov'&&pend?`<span class="chip o">${pend}</span>`:k==='check'&&ck?`<span class="chip o">${ck}</span>`:''}</div>`).join('')}
+  <div class="li" onclick="totemEntrar()"><span class="th" style="width:40px;height:40px;background:#0b0d0c;color:#fff">📺</span><div class="tx"><b>Modo totem (TV)</b><small>Painel em tela cheia com o mais importante do dia</small></div></div>
   ${stand?'':`<div class="li" id="mInst"><span class="th" style="width:40px;height:40px;background:var(--g);color:var(--k)">${ic('dl',20)}</span><div class="tx"><b>Instalar na tela inicial</b><small>Abre como aplicativo, em tela cheia</small></div></div>`}
   </div>`);
   $('#mUser').onclick=trocarUser;
@@ -691,6 +723,56 @@ function detalhe(id){
     $('#mCan').onclick=()=>confirmar(`Cancelar o agendamento <b>${esc(r.chamado)}</b>? O histórico é mantido.`,()=>{r.status='cancelada';log(`Cancelou o agendamento ${r.chamado}`,r);render();toast('Agendamento cancelado')},'Cancelar reserva','r')}
   if(podeCk)$('#mCk').onclick=()=>{closeModal();S.ckRes=r.id;S.ckEv='';go('check')};
 }
+
+
+// ============ TOTEM (painel para TV) ============
+let wakeL=null;
+function totemEntrar(){S.totem=true;try{history.replaceState(null,'','#totem')}catch(e){}closeModal();render();
+  try{const el=document.documentElement;if(!document.fullscreenElement&&el.requestFullscreen)el.requestFullscreen().catch(()=>{})}catch(e){}
+  try{if('wakeLock' in navigator)navigator.wakeLock.request('screen').then(w=>wakeL=w).catch(()=>{})}catch(e){}}
+function totemSair(){S.totem=false;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}try{wakeL&&wakeL.release()}catch(e){}$('#totem').classList.remove('on');render()}
+document.addEventListener('visibilitychange',()=>{if(S.totem&&!document.hidden)try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(w=>wakeL=w).catch(()=>{})}catch(e){}});
+document.addEventListener('keydown',e=>{if(S.totem&&e.key==='Escape')totemSair()});
+function vTotem(){
+  const h=TODAY(),n=nowStr(),d=new Date(),late=atrasados();
+  const nomeM=id=>id?U(id).nome.split(' ')[0]+(U(id).nome.split(' ').length>1?' '+U(id).nome.split(' ').slice(-1)[0][0]+'.':''):'A definir';
+  const vei=r=>r.tracao?F(r.tracao).placa+(r.apoios.length?' + '+r.apoios.map(a=>F(a).placa).join(', '):''):'Veículo a definir';
+  const evs=r=>(r.eventos||[]).map(e=>evNome(e.eid)).join(', ');
+  const saidas=DB.res.filter(r=>['aprovada','pendente'].includes(r.status)&&(r.saida===h||(r.status==='aprovada'&&dts(r)<n))).sort((a,b)=>dts(a).localeCompare(dts(b)));
+  const andam=DB.res.filter(r=>r.status==='em_uso').sort((a,b)=>dte(a).localeCompare(dte(b)));
+  const retHoje=andam.filter(r=>r.retorno<=h).length;
+  const pend=DB.res.filter(r=>r.status==='pendente');
+  const prox=DB.res.filter(r=>['aprovada','pendente'].includes(r.status)&&r.saida>h&&r.saida<=iso(addDays(new Date(),3))).sort((a,b)=>dts(a).localeCompare(dts(b)));
+  const fl=DB.fleet.filter(f=>f.status!=='Inativo'),vs=s=>fl.filter(f=>vStatus(f)===s).length;
+  const al=alertas().filter(a=>a.c==='r');
+  const cap=(l,k,fn)=>l.slice(0,k).map(fn).join('')+(l.length>k?`<div class="more">+ ${l.length-k} na agenda</div>`:'');
+  const pc={Urgente:'r',Alta:'o'};
+  const rowS=r=>{const at=late.includes(r);return `<div class="tr"><span class="hr">${r.saida===h?r.horaSaida:brc(r.saida)}</span><div class="tx"><b>${esc(r.chamado)} · ${esc(r.destino)}</b><small>${esc(vei(r))} · ${esc(nomeM(r.motorista))} · ${esc(evs(r))}</small></div><span class="tg ${at?'r':r.status==='pendente'?'o':'g'}">${at?'ATRASADA':r.status==='pendente'?'AGUARDA APROVAÇÃO':(pc[r.prioridade]?r.prioridade.toUpperCase():'APROVADA')}</span></div>`};
+  const rowA=r=>{const t=(r.eventos||[]).length,f=(r.eventos||[]).filter(e=>e.status==='concluido').length,at=late.includes(r),an=(r.eventos||[]).find(e=>e.status==='andamento');
+    return `<div class="tr"><span class="hr">${r.retorno===h?r.horaRetorno:brc(r.retorno)}</span><div class="tx"><b>${esc(r.chamado)} · ${esc(r.destino)}</b><small>${esc(vei(r))} · ${esc(nomeM(r.motorista))}${an?' · em: '+esc(evNome(an.eid)):''}</small><div class="tbar"><div class="bf" style="width:${t?Math.round(f/t*100):0}%"></div></div></div><span class="tg ${at?'r':'b'}">${at?'RETORNO ATRASADO':`${f}/${t} EVENTOS`}</span></div>`};
+  const rowP=r=>`<div class="tr"><span class="hr" style="font-size:1.15em">${DS[parse(r.saida).getDay()]} ${brc(r.saida)}</span><div class="tx"><b>${esc(r.chamado)} · ${esc(r.destino)}</b><small>${r.horaSaida} · ${esc(vei(r))}</small></div><span class="tg ${r.status==='pendente'?'o':'g'}">${r.status==='pendente'?'PENDENTE':'OK'}</span></div>`;
+  const hora=pad(d.getHours())+':'+pad(d.getMinutes());
+  return `<div class="tth"><img src="logo.png" alt="SPORTBAY"><span class="tt">Painel de Logística</span><div class="ck"><b>${hora}</b><small>${['Domingo','Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado'][d.getDay()]}, ${d.getDate()} de ${MS[d.getMonth()].toLowerCase()} de ${d.getFullYear()}</small></div></div>
+   <div class="tk">
+    <div class="k g"><small>Saídas hoje</small><b>${saidas.filter(r=>r.saida===h).length}</b></div>
+    <div class="k b"><small>Em andamento</small><b>${andam.length}</b></div>
+    <div class="k ${retHoje?'b':''}"><small>Retornos previstos hoje</small><b>${retHoje}</b></div>
+    <div class="k ${pend.some(r=>r.prioridade==='Urgente')?'r':pend.length?'o':''}"><small>Aguardando aprovação</small><b>${pend.length}</b></div>
+    <div class="k ${late.length?'r':'g'}"><small>Atrasos</small><b>${late.length}</b></div>
+   </div>
+   <div class="tb">
+    <div class="col"><div class="pn f"><h3>Saídas de hoje <i>${saidas.length}</i></h3>${cap(saidas,8,rowS)||'<div class="em">Nenhuma saída programada para hoje.</div>'}</div></div>
+    <div class="col"><div class="pn f"><h3>Em andamento <i>${andam.length}</i></h3>${cap(andam,7,rowA)||'<div class="em">Nenhum veículo em rota agora.</div>'}</div></div>
+    <div class="col">
+     <div class="pn"><h3>Próximos 3 dias <i>${prox.length}</i></h3>${cap(prox,4,rowP)||'<div class="em">Nada programado.</div>'}</div>
+     <div class="pn"><h3>Frota</h3><div class="tr" style="grid-template-columns:repeat(4,1fr);text-align:center;border:0"><div><b style="font-size:2em;color:#04fb05">${vs('Disponível')}</b><small style="display:block;color:#a9b2ac">Disponíveis</small></div><div><b style="font-size:2em;color:#4da3ff">${vs('Em uso')}</b><small style="display:block;color:#a9b2ac">Em uso</small></div><div><b style="font-size:2em;color:#ff9f1a">${vs('Manutenção')}</b><small style="display:block;color:#a9b2ac">Manutenção</small></div><div><b style="font-size:2em;color:#ff4d4d">${vs('Bloqueado')}</b><small style="display:block;color:#a9b2ac">Bloqueados</small></div></div></div>
+     <div class="pn f"><h3>Alertas <i style="background:${al.length?'#ff4d4d':'#04fb05'}">${al.length}</i></h3>${al.slice(0,5).map(a=>`<div class="tal">⚠<span>${esc(a.txt)}</span></div>`).join('')||'<div class="em">Tudo em dia.</div>'}</div>
+    </div>
+   </div>
+   <div class="tup">Atualizado às ${hora}${SRV.on?' · atualização automática':''}</div>
+   <div class="fx"><button onclick="document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>{})">Tela cheia</button><button onclick="totemSair()">Sair do totem</button></div>`;
+}
+setInterval(()=>{if(S.totem)$('#totem').innerHTML=vTotem()},20000);
 
 // ============ NOVA RESERVA ============
 function vNova(){
