@@ -45,7 +45,8 @@ async function usuarioDb(id) { const d = await dados(); return d && (d.users || 
 async function podeGerirUsuarios(id) {
   if (id === 'admin') return true;
   const d = await dados(); const u = d && (d.users || []).find((x) => x.id === id);
-  return !!(u && u.ativo && d.perm && d.perm[u.perfil] && d.perm[u.perfil].usuarios);
+  if (!(u && u.ativo && d.perm)) return false;
+  return [u.perfil, ...(u.extras || [])].some((p) => d.perm[p] && d.perm[p].usuarios);
 }
 const limiteLogin = new Map();
 function bloqueado(chave) { const x = limiteLogin.get(chave); return x && x.n >= 8 && Date.now() - x.t < 10 * 60 * 1000; }

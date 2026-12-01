@@ -277,7 +277,12 @@ dl:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>'}
 const ic=(n,s=20)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${I[n]}</svg>`;
 
 // ============ modelo ============
-const PERFIS={gerente:'Gerente (Administrador)',gestor:'Gestor de frota',aprovador:'Aprovador',motorista:'Motorista',solicitante:'Solicitante'};
+const PERFIS={gerente:'Admin',solicitante:'Consultor',aprovador:'Aprovador',motorista:'Motorista'};
+function ajustaPerfis(d){(d.users||[]).forEach(u=>{if(u.perfil==='gestor')u.perfil='gerente';if(u.extras)u.extras=u.extras.map(x=>x==='gestor'?'gerente':x).filter((x,i,a)=>PERFIS[x]&&x!==u.perfil&&a.indexOf(x)===i)})}
+const perfisDe=u=>u?[u.perfil,...(u.extras||[]).filter(x=>x!==u.perfil&&PERFIS[x])]:[];
+const tem=(u,p)=>perfisDe(u).includes(p);
+const PCURTO=PERFIS;
+const perfisTxt=u=>perfisDe(u).map((p,i)=>i?PCURTO[p]:PERFIS[p]).join(' + ');
 const ACOES={dashboard:'Ver dashboard',agenda:'Ver agenda',arrastar:'Reagendar / cancelar reservas',criar:'Criar agendamento',aprovar:'Aprovar / reprovar (define motorista e veículos)',checklist:'Executar eventos e checklists (próprios)',checklist_todos:'Executar eventos de qualquer motorista',ver_frota:'Ver frota',frota:'Cadastrar / editar veículos',manutencao:'Registrar manutenções e documentos',usuarios:'Gerenciar usuários',relatorios:'Ver relatórios',config:'Configurações e permissões'};
 const P=(...k)=>Object.fromEntries(Object.keys(ACOES).map(a=>[a,k.includes(a)?1:0]));
 const PERM_PADRAO={gerente:P(...Object.keys(ACOES)),
@@ -336,6 +341,7 @@ function seed(){
 }
 function migrate(d){
   if(!d||!Array.isArray(d.res))return seed();
+  ajustaPerfis(d);
   if(d.ver===3)return d;
   if(d.ver===2)return mig3(d);
   d.users.forEach(u=>{if(!PERFIS[u.perfil])u.perfil='solicitante'});
@@ -394,7 +400,7 @@ function garanteAdmin(){if(!DB.users.find(u=>u.id==='admin'))DB.users.unshift({i
     DB.users=DB.users.filter(u=>!(demo.includes(u.id)&&/@sportbay\.com\.br$/.test(u.email||'')));DB.res=DB.res.filter(r=>!rdemo.includes(r.id));DB.log=[];DB.seq=0;DB.cfg.semDemo=true}}
 function minhaConta(){const m=me();
   openModal(`<h2>Minha conta <button class="x" onclick="closeModal()">×</button></h2>
-  <div class="li" style="cursor:default"><span class="av">${ini(m.nome)}</span><div class="tx"><b>${esc(m.nome)}</b><small>${PERFIS[m.perfil]}${SRV.login?' · usuário: '+esc(SRV.login):''}</small></div></div>
+  <div class="li" style="cursor:default"><span class="av">${ini(m.nome)}</span><div class="tx"><b>${esc(m.nome)}</b><small>${perfisTxt(m)}${SRV.login?' · usuário: '+esc(SRV.login):''}</small></div></div>
   <div class="row" style="margin-top:16px"><button class="btn" id="mcS">Alterar minha senha</button><button class="btn ro" id="mcX">Sair</button></div>`);
   $('#mcS').onclick=async()=>{closeModal();await telaTrocar('',false)};
   $('#mcX').onclick=async()=>{await api('POST','/api/logout').catch(()=>{});location.reload()};
@@ -434,7 +440,7 @@ async function iniciar(){
 }
 const me=()=>DB.users.find(u=>u.id===S.user)||DB.users[0];
 if(!DB.users.find(u=>u.id===S.user&&u.ativo))S.user=(DB.users.find(u=>u.perfil==='gerente'&&u.ativo)||DB.users[0]).id;
-const can=a=>!!(DB.perm[me().perfil]||{})[a];
+const can=a=>perfisDe(me()).some(p=>!!(DB.perm[p]||{})[a]);
 const U=id=>DB.users.find(u=>u.id===id)||{nome:id?'—':'A definir',perfil:''};
 const F=id=>DB.fleet.find(f=>f.id===id)||{placa:'—',modelo:'',marca:'',docs:[],manut:[]};
 const vNome=f=>[f.marca,f.modelo].filter(Boolean).join(' ');
@@ -475,7 +481,7 @@ function alertas(){
 function notifs(){const m=me(),seen=DB.seen[m.id]||0,n=[];
   if(can('aprovar'))DB.res.filter(r=>r.status==='pendente'&&r.criado>seen).forEach(r=>n.push({c:'o',txt:`Nova solicitação ${r.chamado} — ${U(r.solicitante).nome}`,res:r.id}));
   DB.res.filter(r=>(r.solicitante===m.id||r.motorista===m.id)&&r.aprovacao&&r.aprovacao.quando>seen).forEach(r=>n.push({c:r.aprovacao.dec==='aprovada'?'g':'r',txt:`${r.chamado} foi ${r.aprovacao.dec} por ${r.aprovacao.por}`,res:r.id}));
-  if(can('manutencao')||can('frota')||m.perfil==='gerente')n.push(...alertas());
+  if(can('manutencao')||can('frota')||tem(m,'gerente'))n.push(...alertas());
   else n.push(...alertas().filter(a=>a.res&&DB.res.find(r=>r.id===a.res).motorista===m.id));
   return n}
 
@@ -490,7 +496,7 @@ function render(){
   const nav=items.map(([k,n,i])=>`<button data-v="${k}" class="${S.view===k?'on':''}">${ic(i)}<span>${n}</span>${bd(k)}</button>`).join('');
   $('#snav').innerHTML=nav;$('#mnav').innerHTML=nav;
   const m=me();
-  const ub=`<span class="av">${ini(m.nome)}</span><div><b>${esc(m.nome)}</b><small>${PERFIS[m.perfil]}</small></div>`;
+  const ub=`<span class="av">${ini(m.nome)}</span><div><b>${esc(m.nome)}</b><small>${perfisTxt(m)}</small></div>`;
   $('#ubtn').innerHTML=ub;$('#sme').innerHTML=`<button class="ub" style="width:100%;border-color:#232a25;color:#fff" onclick="trocarUser()">${ub.replace('<small>','<small style="color:#8a948d">')}</button>`;
   const nn=notifs().length;$('#bell').innerHTML=ic('bell')+(nn?`<i>${nn>99?'99+':nn}</i>`:'');
   $('#ptitle').textContent=(MENU.find(x=>x[0]===S.view)||[0,''])[1];
@@ -544,7 +550,7 @@ function maisMenu(items,naBarra){
   const pend=DB.res.filter(r=>r.status==='pendente').length,ck=pendCheck().length,m=me();
   const ios=/iphone|ipad|ipod/i.test(navigator.userAgent),stand=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
   openModal(`<h2>Menu <button class="x" onclick="closeModal()">×</button></h2><div class="sheet">
-  <div class="li" id="mUser"><span class="av">${ini(m.nome)}</span><div class="tx"><b>${esc(m.nome)}</b><small>${PERFIS[m.perfil]} · ${SRV.on?'minha conta e sair':'toque para trocar de usuário'}</small></div></div>
+  <div class="li" id="mUser"><span class="av">${ini(m.nome)}</span><div class="tx"><b>${esc(m.nome)}</b><small>${perfisTxt(m)} · ${SRV.on?'minha conta e sair':'toque para trocar de usuário'}</small></div></div>
   ${items.filter(x=>!naBarra.includes(x[0])).map(([k,n,i])=>`<div class="li" data-v="${k}"><span class="th" style="width:40px;height:40px;background:#f2f4f3;color:var(--t)">${ic(i,20)}</span><div class="tx"><b>${n}</b></div>${k==='aprov'&&pend?`<span class="chip o">${pend}</span>`:k==='check'&&ck?`<span class="chip o">${ck}</span>`:''}</div>`).join('')}
   ${stand?'':`<div class="li" id="mInst"><span class="th" style="width:40px;height:40px;background:var(--g);color:var(--k)">${ic('dl',20)}</span><div class="tx"><b>Instalar na tela inicial</b><small>Abre como aplicativo, em tela cheia</small></div></div>`}
   </div>`);
@@ -579,7 +585,7 @@ function vDash(){
     ${k('Aprovações pendentes',pend,pend?'o':'','aprov')}
     ${k('Checklists atrasados',atr,atr?'r':'','check')}
   </div>
-  ${['motorista','solicitante'].includes(m.perfil)?`<div class="card"><h2>Minhas próximas reservas</h2>${minhas.map(resL).join('')||'<div class="empty">Nenhuma reserva futura.</div>'}</div>`:''}
+  ${tem(m,'motorista')||tem(m,'solicitante')?`<div class="card"><h2>Minhas próximas reservas</h2>${minhas.map(resL).join('')||'<div class="empty">Nenhuma reserva futura.</div>'}</div>`:''}
   <div class="g2">
     <div class="card"><h2>Agenda de hoje <button class="btn sm" data-v="agenda">Ver agenda</button></h2>${hoje.map(resL).join('')||'<div class="empty">Nenhuma reserva para hoje.</div>'}</div>
     <div class="card"><h2>Alertas ${al.length?`<span class="chip r">${al.length}</span>`:''}</h2>${al.slice(0,8).map(a=>`<div class="al ${a.c}" style="cursor:pointer" ${a.res?`data-open="${a.res}"`:`data-veh="${a.veh}"`}>${ic('warn',18)}<span>${esc(a.txt)}</span><span class="sp"></span><b style="font-size:12px;white-space:nowrap">${a.res?'Abrir agendamento':'Abrir veículo'} ›</b></div>`).join('')||'<div class="al g">'+ic('check',18)+'<span>Tudo em dia: nenhum documento, revisão ou checklist pendente.</span></div>'}${al.length>8?`<div class="muted" style="margin-top:6px">+ ${al.length-8} alerta(s) no sino de notificações</div>`:''}</div>
@@ -618,7 +624,7 @@ function vAgenda(){
     corpo=`<div class="mh">${['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'].map(x=>`<span style="text-align:center">${x}</span>`).join('')}</div><div class="mes">${[...Array(42)].map((_,i)=>{const d=iso(addDays(ini,i)),dd=parse(d),it=l.filter(r=>r.saida<=d&&r.retorno>=d);
       return `<div class="${dd.getMonth()!==a.getMonth()?'fo':''} ${d===h?'hj':''}" data-dia="${d}"><span class="dn">${dd.getDate()}</span>${it.slice(0,3).map(r=>`<div class="ce ${ST[r.status][1]}">${esc(F(r.tracao).placa)}</div>`).join('')}${it.length>3?`<div class="ce">+${it.length-3}</div>`:''}</div>`}).join('')}</div>`;
   }
-  const mots=DB.users.filter(u=>u.perfil==='motorista');
+  const mots=DB.users.filter(u=>tem(u,'motorista'));
   return `<div class="card">
     <div class="row" style="margin-bottom:12px"><div class="seg">${['dia','semana','mes'].map(x=>`<button data-mode="${x}" class="${mode===x?'on':''}">${{dia:'Dia',semana:'Semana',mes:'Mês'}[x]}</button>`).join('')}</div><span class="sp"></span><span class="row" style="flex-wrap:nowrap;gap:6px">
       <button class="btn sm" data-nav="-1">‹</button><button class="btn sm" data-nav="0">Hoje</button><button class="btn sm" data-nav="1">›</button></span></div>
@@ -771,7 +777,7 @@ function bAprov(){
 function choques(r){return DB.res.filter(o=>o.id!==r.id&&['aprovada','em_uso'].includes(o.status)&&dts(o)<dte(r)&&dts(r)<dte(o)&&(
   [o.tracao,...o.apoios].filter(Boolean).some(v=>[r.tracao,...r.apoios].includes(v))||(r.motorista&&o.motorista===r.motorista)))}
 function aprovar(r){
-  const mots=DB.users.filter(u=>u.perfil==='motorista'&&u.ativo),tr=DB.fleet.filter(f=>f.tipo==='Tração'&&f.status!=='Inativo'),ap=DB.fleet.filter(f=>f.tipo==='Apoio'&&f.status!=='Inativo');
+  const mots=DB.users.filter(u=>tem(u,'motorista')&&u.ativo),tr=DB.fleet.filter(f=>f.tipo==='Tração'&&f.status!=='Inativo'),ap=DB.fleet.filter(f=>f.tipo==='Apoio'&&f.status!=='Inativo');
   const cur=()=>({...r,saida:$('#aS')?$('#aS').value:r.saida,horaSaida:$('#aHS')?$('#aHS').value:r.horaSaida,retorno:$('#aR')?$('#aR').value:r.retorno,horaRetorno:$('#aHR')?$('#aHR').value:r.horaRetorno});
   const ocup=(campo,id)=>{const t={...cur(),tracao:'',apoios:[],motorista:''};if(campo==='m')t.motorista=id;else if(campo==='t')t.tracao=id;else t.apoios=[id];return choques(t)};
   const tag=c=>c.length?`<small style="color:var(--o)"> · ocupado (${c.map(x=>x.chamado).join(', ')})</small>`:'<small style="color:var(--gd)"> · livre</small>';
@@ -984,18 +990,24 @@ function vUsers(){
   return `<div class="card"><h2>Usuários <button class="btn g sm" id="uNovo">${ic('add',16)} Novo usuário</button></h2>
   ${SRV.on?'<p class="sub">Use <b>Acesso</b> para criar o usuário e a senha temporária de cada pessoa. No primeiro login ela cria a própria senha.</p>':''}
   <div class="tw"><table class="cards"><tr><th>Nome</th><th>Perfil</th><th>E-mail</th><th>CNH</th><th>Situação</th>${SRV.on?'<th>Login</th>':''}<th></th></tr>
-  ${DB.users.map(u=>`<tr><td data-l="Nome"><div class="row" style="flex-wrap:nowrap"><span class="av" style="width:30px;height:30px;font-size:11px">${ini(u.nome)}</span><b>${esc(u.nome)}</b></div></td><td data-l="Perfil">${PERFIS[u.perfil]}</td><td data-l="E-mail">${esc(u.email)||'—'}</td><td data-l="CNH">${esc(u.cnh)||'—'}</td><td data-l="Situação"><span class="chip ${u.ativo?'g':''}">${u.ativo?'Ativo':'Inativo'}</span></td>${SRV.on?`<td data-l="Login">${SRV.acessos?(SRV.acessos[u.id]?`<b>${esc(SRV.acessos[u.id].login)}</b>${SRV.acessos[u.id].trocar?' <span class="chip o">senha temporária</span>':''}`:'<span class="chip">sem acesso</span>'):'…'}</td>`:''}<td><div class="row" style="flex-wrap:nowrap;justify-content:flex-end">${SRV.on&&u.id!=='admin'?`<button class="btn sm" data-ua="${u.id}">Acesso</button>`:''}${u.id!=='admin'?`<button class="btn sm" data-ue="${u.id}">Editar</button>`:'<span class="chip k">Administrador do sistema</span>'}</div></td></tr>`).join('')}</table></div></div>`;
+  ${DB.users.map(u=>`<tr><td data-l="Nome"><div class="row" style="flex-wrap:nowrap"><span class="av" style="width:30px;height:30px;font-size:11px">${ini(u.nome)}</span><b>${esc(u.nome)}</b></div></td><td data-l="Perfil">${perfisTxt(u)}</td><td data-l="E-mail">${esc(u.email)||'—'}</td><td data-l="CNH">${esc(u.cnh)||'—'}</td><td data-l="Situação"><span class="chip ${u.ativo?'g':''}">${u.ativo?'Ativo':'Inativo'}</span></td>${SRV.on?`<td data-l="Login">${SRV.acessos?(SRV.acessos[u.id]?`<b>${esc(SRV.acessos[u.id].login)}</b>${SRV.acessos[u.id].trocar?' <span class="chip o">senha temporária</span>':''}`:'<span class="chip">sem acesso</span>'):'…'}</td>`:''}<td><div class="row" style="flex-wrap:nowrap;justify-content:flex-end">${SRV.on&&u.id!=='admin'?`<button class="btn sm" data-ua="${u.id}">Acesso</button>`:''}${u.id!=='admin'?`<button class="btn sm" data-ue="${u.id}">Editar</button>`:'<span class="chip k">Administrador do sistema</span>'}</div></td></tr>`).join('')}</table></div></div>`;
 }
 function bUsers(){
   const form=u=>{const nv=!u;u=u||{nome:'',perfil:'motorista',email:'',cnh:'',ativo:true};
     openModal(`<h2>${nv?'Novo usuário':'Editar usuário'} <button class="x" onclick="closeModal()">×</button></h2><form id="fU"><div class="ff">
     <div><label class="l">Nome</label><input name="nome" required value="${esc(u.nome)}"></div><div><label class="l">E-mail</label><input type="email" name="email" value="${esc(u.email)}"></div>
-    <div><label class="l">Perfil</label><select name="perfil">${Object.entries(PERFIS).map(([k,v])=>`<option value="${k}" ${u.perfil===k?'selected':''}>${v}</option>`).join('')}</select></div>
+    <div><label class="l">Perfil principal</label><select name="perfil" id="uPer">${Object.entries(PERFIS).map(([k,v])=>`<option value="${k}" ${u.perfil===k?'selected':''}>${v}</option>`).join('')}</select></div>
     <div><label class="l">CNH (categoria)</label><input name="cnh" value="${esc(u.cnh||'')}" placeholder="Ex.: E"></div>
     <div><label class="l">Situação</label><select name="ativo"><option value="1" ${u.ativo?'selected':''}>Ativo</option><option value="0" ${u.ativo?'':'selected'}>Inativo</option></select></div></div>
+    <label class="l" style="margin-top:14px">Funções adicionais <span style="font-weight:500">(a pessoa soma as permissões de todas as funções marcadas)</span></label>
+    <div class="ff" id="uExt">${Object.entries(PCURTO).map(([k,v])=>`<label class="ci ${(u.extras||[]).includes(k)?'ok':''}" style="margin:0"><input type="checkbox" name="extras" value="${k}" ${(u.extras||[]).includes(k)?'checked':''}><span><b>${v}</b></span></label>`).join('')}</div>
+    <p class="muted" style="margin:6px 0 0">Ex.: um vendedor com perfil <b>Consultor</b> e função adicional <b>Motorista</b> pode pedir agendamentos e também ser escolhido como motorista.</p>
     <div id="uErr" class="err"></div><div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn g">Salvar</button></div></form>`);
-    $('#fU').onsubmit=e=>{e.preventDefault();const d=new FormData(e.target);const o={nome:d.get('nome').trim(),email:d.get('email').trim(),perfil:d.get('perfil'),cnh:d.get('cnh').trim(),ativo:d.get('ativo')==='1'};
-      if(!nv&&u.id===S.user&&(!o.ativo||(o.perfil!=='gerente'&&!DB.users.some(x=>x.id!==u.id&&x.perfil==='gerente'&&x.ativo))))return $('#uErr').textContent='Mantenha ao menos um Gerente ativo no sistema.';
+    const ext=()=>{const p=$('#uPer').value;$$('#uExt input').forEach(c=>{const pr=c.value===p;c.disabled=pr;if(pr)c.checked=false;c.closest('.ci').classList.toggle('ok',c.checked);c.closest('.ci').classList.toggle('dis',pr)})};
+    $('#uPer').onchange=ext;$$('#uExt input').forEach(c=>c.onchange=ext);ext();
+    $('#fU').onsubmit=e=>{e.preventDefault();const d=new FormData(e.target);const o={nome:d.get('nome').trim(),email:d.get('email').trim(),perfil:d.get('perfil'),extras:d.getAll('extras').filter(x=>x!==d.get('perfil')),cnh:d.get('cnh').trim(),ativo:d.get('ativo')==='1'};
+      if(tem(o,'motorista')&&!o.cnh)return $('#uErr').textContent='Informe a categoria da CNH para quem também é motorista.';
+      if(!nv&&u.id===S.user&&(!o.ativo||(!tem(o,'gerente')&&!DB.users.some(x=>x.id!==u.id&&tem(x,'gerente')&&x.ativo))))return $('#uErr').textContent='Mantenha ao menos um Admin ativo no sistema.';
       if(nv){const nu={id:uid('u'),...o};DB.users.push(nu);log(`Cadastrou o usuário ${o.nome}`);if(SRV.on){closeModal();render();return formAcesso(nu)}}else{Object.assign(DB.users.find(x=>x.id===u.id),o);log(`Atualizou o usuário ${o.nome}`)}closeModal();render();toast('Usuário salvo')}};
   $('#uNovo').onclick=()=>form();$$('[data-ue]').forEach(b=>b.onclick=()=>form(DB.users.find(u=>u.id===b.dataset.ue)));
   if(SRV.on&&!SRV.acessos)api('GET','/api/acessos').then(r=>{if(r.s===200){SRV.acessos=Object.fromEntries(r.j.map(x=>[x.user_id,x]));if(S.view==='users')render()}});
@@ -1084,7 +1096,7 @@ function vCfg(){
   <p class="muted" style="margin:8px 0 0">Veículos em manutenção ou inativos sempre ficam bloqueados.</p></div>
   <div class="card"><h2>Tipos de evento <button class="btn g sm" id="evNovo">${ic('add',16)} Novo evento</button></h2><p class="sub">Eventos que podem ser selecionados no agendamento (um ou vários).</p>
   <div class="tw"><table class="cards"><tr><th>Código</th><th>Nome</th><th>Situação</th><th></th></tr>${DB.eventos.slice().sort((a,b)=>a.cod-b.cod).map(e=>`<tr><td data-l="Código"><b>${e.cod}</b></td><td data-l="Nome">${esc(e.nome)}</td><td data-l="Situação"><span class="chip ${e.ativo?'g':''}">${e.ativo?'Ativo':'Inativo'}</span></td><td><button class="btn sm" data-ev="${e.id}">Editar</button></td></tr>`).join('')}</table></div></div>
-  <div class="card"><h2>Permissões por perfil</h2><p class="sub">Marque o que cada perfil pode ver e fazer. As mudanças valem na hora. O Gerente sempre mantém acesso às configurações.</p>
+  <div class="card"><h2>Permissões por perfil</h2><p class="sub">Marque o que cada perfil pode ver e fazer. As mudanças valem na hora. O Admin sempre mantém acesso às configurações.</p>
   <div class="tw"><table><tr><th>Função</th>${Object.values(PERFIS).map(p=>`<th style="text-align:center">${p}</th>`).join('')}</tr>
   ${Object.entries(ACOES).map(([a,n])=>`<tr><td>${n}</td>${Object.keys(PERFIS).map(p=>`<td style="text-align:center"><input type="checkbox" data-p="${p}" data-a="${a}" ${DB.perm[p][a]?'checked':''} ${p==='gerente'&&a==='config'?'disabled':''}></td>`).join('')}</tr>`).join('')}</table></div>
   <div class="row" style="margin-top:12px"><button class="btn sm" id="pRst">Restaurar permissões padrão</button></div></div>
