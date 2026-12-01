@@ -256,6 +256,8 @@ body.tvmode #gate,body.tvmode .app{display:none!important}
 #totem .tov{position:absolute;inset:0;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;z-index:5}
 #totem .tovb{background:#151a17;border:2px solid #ff2d2d;border-radius:1.2em;padding:1.2em 1.4em;width:min(70em,92%);max-height:86%;overflow:auto}
 #totem .tovb h2{margin:0 0 .6em;display:flex;align-items:center;gap:.5em;color:#ff6b6b;font-size:1.5em}#totem .tovb h2 button{margin-left:auto;background:#2a302d;color:#fff;border:0;border-radius:.6em;padding:.4em .9em;font-size:.65em;cursor:pointer;font-family:inherit}
+@media (orientation:portrait){#totem .h3v{display:none}}
+#totem .tag{border-top:1px solid #1f2622;padding:.55em 0}#totem .tag:first-of-type{border-top:0;padding-top:0}#totem .tag .tc1 b{font-size:1.25em}#totem .ta2{font-size:1.15em;font-weight:800;margin:.15em 0 .2em}#totem .ta3{display:grid;grid-template-columns:5.2em 1fr 5.8em 1fr;gap:.1em .6em;font-size:.92em}#totem .ta3 span{color:#9aa49e}#totem .ta3 b{font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #totem .tcd{border-top:1px solid #2a302d;padding:.9em 0}#totem .tcd:first-of-type{border-top:0;padding-top:.2em}
 #totem .tc1{display:flex;flex-wrap:wrap;gap:.5em;align-items:center}#totem .tc1 b{font-size:1.5em;margin-right:.3em}
 #totem .tc2{font-size:1.35em;font-weight:800;margin:.35em 0 .5em}
@@ -778,10 +780,20 @@ function vTotem(){
   const pags=[];
   const nh=Math.max(np(saidas,7),np(andam,6));
   for(let i=0;i<nh;i++)pags.push({nome:'Hoje',sub:nh>1?`${i+1}/${nh}`:'',html:`<div class="tb2">${pn('Saídas de hoje',saidas.length,fatia(saidas,7,i).map(rowS).join(''),i?'—':'Nenhuma saída programada para hoje.')}${pn('Em andamento',andam.length,fatia(andam,6,i).map(rowA).join(''),i?'—':'Nenhum veículo em rota agora.')}</div>`});
+  // todos os agendamentos ativos
+  const todos=DB.res.filter(r=>ATIVAS.includes(r.status)).sort((a,b)=>(a.status==='em_uso'?0:1)-(b.status==='em_uso'?0:1)||dts(a).localeCompare(dts(b)));
+  const stT={pendente:['AGUARDA APROVAÇÃO','o'],aprovada:['APROVADO','g'],em_uso:['EM ANDAMENTO','b']};
+  const card=r=>{const at=late.includes(r),t=(r.eventos||[]).length,f=(r.eventos||[]).filter(e=>e.status==='concluido').length;return `<div class="tag"><div class="tc1"><b>${esc(r.chamado)}</b><span class="tg ${at?'r':stT[r.status][1]}">${at?'ATRASADO':stT[r.status][0]}</span>${pc[r.prioridade]?`<span class="tg ${pc[r.prioridade]}">${r.prioridade.toUpperCase()}</span>`:''}</div>
+    <div class="ta2">${esc(r.destino)}</div>
+    <div class="ta3"><span>Saída</span><b>${DS[parse(r.saida).getDay()]} ${brc(r.saida)} ${r.horaSaida}</b><span>Retorno</span><b>${DS[parse(r.retorno).getDay()]} ${brc(r.retorno)} ${r.horaRetorno}</b></div>
+    <div class="ta3"><span>Veículos</span><b>${esc(vei(r))}</b><span>Motorista</span><b>${esc(r.motorista?U(r.motorista).nome:'A definir')}</b></div>
+    <div class="ta3"><span>Eventos</span><b>${esc(evs(r))}${r.status==='em_uso'?` (${f}/${t})`:''}</b><span>Solicitante</span><b>${esc(U(r.solicitante).nome)}</b></div></div>`};
+  const pc2=innerHeight>innerWidth?3:4,na=np(todos,pc2*2);
+  for(let i=0;i<na;i++){const fl6=fatia(todos,pc2*2,i);pags.push({nome:'Agendamentos',sub:na>1?`${i+1}/${na}`:'',html:`<div class="tb2"><div class="pn f"><h3>Agendamentos ativos <i>${todos.length}</i></h3>${fl6.slice(0,pc2).map(card).join('')||'<div class="em">Nenhum agendamento ativo.</div>'}</div><div class="pn f"><h3 class="h3v">&nbsp;</h3>${fl6.slice(pc2).map(card).join('')}</div></div>`})}
   const dias=[...new Set(prox.map(r=>r.saida))],blocos=dias.map(dd=>`<div class="dg">${DS[parse(dd).getDay()]} ${brc(dd)}</div>`+prox.filter(r=>r.saida===dd).map(rowP).join(''));
   // distribui os dias em páginas de até ~12 linhas, 2 colunas
   const pgP=[];let cur=[[],[]],cnt=[0,0];dias.forEach((dd,i)=>{const sz=1+prox.filter(r=>r.saida===dd).length;let c=cnt[0]<=cnt[1]?0:1;if(cnt[c]+sz>7&&cnt[c]>0){c=1-c;if(cnt[c]+sz>7&&cnt[c]>0){pgP.push(cur);cur=[[],[]];cnt=[0,0];c=0}}cur[c].push(blocos[i]);cnt[c]+=sz});pgP.push(cur);
-  pgP.forEach((cl,i)=>pags.push({nome:'Próximos 7 dias',sub:pgP.length>1?`${i+1}/${pgP.length}`:'',html:`<div class="tb2"><div class="pn f"><h3>Próximos 7 dias <i>${prox.length}</i></h3>${cl[0].join('')||'<div class="em">Nada programado para os próximos dias.</div>'}</div><div class="pn f"><h3>&nbsp;</h3>${cl[1].join('')}</div></div>`}));
+  pgP.forEach((cl,i)=>pags.push({nome:'Próximos 7 dias',sub:pgP.length>1?`${i+1}/${pgP.length}`:'',html:`<div class="tb2"><div class="pn f"><h3>Próximos 7 dias <i>${prox.length}</i></h3>${cl[0].join('')||'<div class="em">Nada programado para os próximos dias.</div>'}</div><div class="pn f"><h3 class="h3v">&nbsp;</h3>${cl[1].join('')}</div></div>`}));
   const nf=Math.max(np(fl,8),np(al,6));
   for(let i=0;i<nf;i++)pags.push({nome:'Frota e alertas',sub:nf>1?`${i+1}/${nf}`:'',html:`<div class="tb2">${pn(`Frota · <span style="color:#04fb05">${vs('Disponível')} disp.</span> · <span style="color:#4da3ff">${vs('Em uso')} em uso</span> · <span style="color:#ff9f1a">${vs('Manutenção')} manut.</span> · <span style="color:#ff4d4d">${vs('Bloqueado')} bloq.</span>`,'',fatia(fl,8,i).map(rowF).join(''),'Nenhum veículo cadastrado.')}${pn('Alertas',al.length,fatia(al,6,i).map(a=>`<div class="tal"><span style="color:${a.c==='r'?'#ff6b6b':'#ff9f1a'}">⚠</span><span>${esc(a.txt)}</span></div>`).join(''),i?'—':'Tudo em dia.')}</div>`});
   const pg=tPg%pags.length,P=pags[pg],dec=Math.min(TROCA,(Date.now()-tIni)/1000);
