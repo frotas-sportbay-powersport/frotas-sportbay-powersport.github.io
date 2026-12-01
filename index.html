@@ -248,10 +248,14 @@ body.tvmode #gate,body.tvmode .app{display:none!important}
 #totem .tal{display:flex;gap:.6em;align-items:flex-start;padding:.45em 0;border-top:1px solid #1f2622;font-size:.98em}#totem .tal:first-of-type{border-top:0}#totem .tal b{color:#ff6b6b}
 #totem .fx{position:absolute;right:1em;bottom:.8em;display:flex;gap:.5em;opacity:.25;transition:opacity .2s}#totem .fx:hover{opacity:1}
 #totem .fx button{background:#1f2622;color:#fff;border:0;border-radius:.6em;padding:.5em .9em;font-size:.9em;cursor:pointer}
-#totem .tatr{position:absolute;left:50%;top:1.1em;transform:translateX(-50%);max-width:46%;background:#ff2d2d;color:#fff;border-radius:1em;padding:.55em 1.2em;font-weight:800;font-size:1.25em;display:flex;gap:.6em;align-items:center;box-shadow:0 0 0 0 rgba(255,45,45,.7);animation:tpisca 1.1s ease-in-out infinite;z-index:3}#totem .tatr small{display:block;font-weight:600;font-size:.72em;opacity:.95;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#totem .tatr .ic{font-size:1.6em;line-height:1}
-@keyframes tpisca{0%,100%{background:#ff2d2d;box-shadow:0 0 0 0 rgba(255,45,45,.7)}50%{background:#7a0000;box-shadow:0 0 0 .6em rgba(255,45,45,0)}}
-@media (orientation:portrait){#totem .tatr{top:auto;bottom:3.2em;max-width:90%}}
-#totem .tup{position:absolute;left:1.8em;bottom:.8em;color:#5f6a63;font-size:.85em}
+#totem .tatr{position:absolute;left:1.8em;bottom:.7em;max-width:34%;background:#ff2d2d;color:#fff;border-radius:.8em;padding:.4em .9em;font-weight:800;font-size:1em;display:flex;gap:.5em;align-items:center;cursor:pointer;animation:tpisca 1.1s ease-in-out infinite;z-index:3;border:0;text-align:left;font-family:inherit}#totem .tatr small{display:block;font-weight:600;font-size:.8em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#totem .tatr .ic{font-size:1.4em;line-height:1}
+@keyframes tpisca{0%,100%{background:#ff2d2d;box-shadow:0 0 0 0 rgba(255,45,45,.7)}50%{background:#7a0000;box-shadow:0 0 0 .5em rgba(255,45,45,0)}}
+@media (orientation:portrait){#totem .tatr{max-width:60%}}
+#totem .tov{position:absolute;inset:0;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;z-index:5}
+#totem .tovb{background:#151a17;border:2px solid #ff2d2d;border-radius:1.2em;padding:1.2em 1.4em;width:min(70em,92%);max-height:86%;overflow:auto}
+#totem .tovb h2{margin:0 0 .6em;display:flex;align-items:center;gap:.5em;color:#ff6b6b;font-size:1.5em}#totem .tovb h2 button{margin-left:auto;background:#2a302d;color:#fff;border:0;border-radius:.6em;padding:.4em .9em;font-size:.65em;cursor:pointer;font-family:inherit}
+#totem .tovb .tr{grid-template-columns:7em 1fr auto}
+#totem .tup{position:absolute;right:13em;bottom:.8em;color:#5f6a63;font-size:.85em}
 @media (orientation:portrait){#totem{font-size:clamp(14px,2.1vw,30px)}#totem .tk{grid-template-columns:repeat(3,1fr)}#totem .tb{grid-template-columns:1fr;grid-auto-rows:minmax(0,auto)}#totem .tb2{grid-template-columns:1fr;grid-auto-rows:1fr}#totem .tb>.col:last-child{display:grid;grid-template-columns:1fr 1fr}#totem .tb>.col:last-child>.pn:last-child{grid-column:1/-1}#totem .tk{grid-template-columns:repeat(6,1fr)}#totem .tk .k{grid-column:span 2}#totem .tk .k:nth-child(n+4){grid-column:span 3}}
 </style>
 </head>
@@ -400,7 +404,7 @@ const K='frota_db',KS='frota_ui2';
 const load=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
 let DB=migrate(load(K));
 let S=Object.assign({totem:false,user:'',view:'dash',agMode:'semana',agData:TODAY(),fMot:'',fVei:'',fSit:'',passadas:false,veh:'',ckRes:'',ckEv:'',relDe:'',relAte:'',aprF:''},load(KS)||{});
-if(location.hash==='#totem')S.totem=true;
+if(location.hash==='#totem')S.totem=true;S.tAtr=false;
 function save(){try{localStorage.setItem(KS,JSON.stringify(S));if(!SRV.on)localStorage.setItem(K,JSON.stringify(DB))}catch(e){toast('Armazenamento do navegador cheio. Faça um backup e remova fotos antigas.','r');return false}
   if(SRV.on){clearTimeout(SRV.t);SRV.t=setTimeout(enviar,350)}return true}
 // ============ servidor (dados compartilhados) ============
@@ -786,13 +790,18 @@ function vTotem(){
    </div>
    ${P.html}
    ${late.length?(()=>{const mins=r=>{const t=r.status==='aprovada'?dts(r):dte(r),m=Math.max(1,Math.round((Date.now()-new Date(t))/6e4));return m<60?m+' min':m<1440?Math.floor(m/60)+' h'+(m%60?' '+(m%60)+' min':''):Math.floor(m/1440)+' dia(s)'};
-     return `<div class="tatr"><span class="ic">⚠</span><div>${late.length} ${late.length>1?'ATRASOS':'ATRASO'}<small>${late.slice(0,3).map(r=>`${esc(r.chamado)}: ${r.status==='aprovada'?'saída':'retorno'} há ${mins(r)}`).join(' · ')}${late.length>3?` · +${late.length-3}`:''}</small></div></div>`})():''}
+     const bt=`<button class="tatr" onclick="tAtr(1)" title="Ver atrasos"><span class="ic">⚠</span><span>${late.length} ${late.length>1?'ATRASOS':'ATRASO'} · ver<small>${late.slice(0,2).map(r=>esc(r.chamado)).join(', ')}${late.length>2?` +${late.length-2}`:''}</small></span></button>`;
+     const ov=S.tAtr?`<div class="tov" onclick="if(event.target===this)tAtr(0)"><div class="tovb"><h2>⚠ ${late.length} ${late.length>1?'agendamentos atrasados':'agendamento atrasado'}<button onclick="tAtr(0)">Fechar ✕</button></h2>
+       ${late.slice().sort((x,y)=>(x.status==='aprovada'?dts(x):dte(x)).localeCompare(y.status==='aprovada'?dts(y):dte(y))).map(r=>`<div class="tr"><span class="hr" style="font-size:1.2em">${esc(r.chamado)}</span><div class="tx"><b>${esc(r.destino)}</b><small>${r.status==='aprovada'?`Saída prevista ${brc(r.saida)} às ${r.horaSaida} — nenhum evento iniciado`:`Retorno previsto ${brc(r.retorno)} às ${r.horaRetorno} — ainda em andamento`}</small><small>${esc(vei(r))} · Motorista: ${esc(r.motorista?U(r.motorista).nome:'a definir')} · ${esc(evs(r))}</small></div><span class="tg r">${r.status==='aprovada'?'SAÍDA':'RETORNO'} HÁ ${mins(r).toUpperCase()}</span></div>`).join('')}
+       <p style="color:#9aa49e;margin:.8em 0 0;font-size:.9em">Fecha sozinho em 45 segundos.</p></div></div>`:'';
+     return bt+ov})():''}
    <div class="tnav">${pags.map((x,i)=>i===pg?`<span class="on">${x.nome}${x.sub?' '+x.sub:''}</span>`:`<span>•</span>`).join('')}<div class="tprog"><div style="animation-duration:${TROCA}s;animation-delay:-${dec.toFixed(1)}s"></div></div></div>
    <div class="tup">Atualizado às ${hora}</div>
    <div class="fx"><button onclick="document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>{})">Tela cheia</button>${SRV.tv?'':'<button onclick="totemSair()">Sair do totem</button>'}</div>`;
 }
 const tDesenha=()=>{if(S.totem)$('#totem').innerHTML=vTotem()};
-setInterval(()=>{if(S.totem){tPg++;tIni=Date.now();tDesenha()}},TROCA*1000);
+let tAtrT=null;function tAtr(on){S.tAtr=!!on;clearTimeout(tAtrT);if(on)tAtrT=setTimeout(()=>tAtr(0),45000);tDesenha()}
+setInterval(()=>{if(S.totem&&!S.tAtr){tPg++;tIni=Date.now();tDesenha()}},TROCA*1000);
 setInterval(()=>{if(S.totem&&Date.now()-tIni>3000)tDesenha()},30000);
 // ----- totem sem usuário: link com chave (?tv=CHAVE) -----
 async function totemTV(k){
