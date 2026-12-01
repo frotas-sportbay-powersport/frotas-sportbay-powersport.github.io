@@ -9,6 +9,8 @@ const { Pool } = require('pg');
 const PORT = process.env.PORT || 3000;
 const ADMIN_PASSWORD = (process.env.ADMIN_PASSWORD || '').trim();
 const SESS_DIAS = 30;
+// versão do app (muda a cada publicação): o totem recarrega sozinho quando ela muda
+const VERSAO = require('crypto').createHash('sha1').update(require('fs').readFileSync(require('path').join(__dirname, 'index.html'))).digest('hex').slice(0, 12);
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
   ssl: process.env.PGSSL === '1' ? { rejectUnauthorized: false } : false,
@@ -128,7 +130,7 @@ async function handle(req, res) {
       fleet: (d.fleet || []).map((f) => ({ id: f.id, placa: f.placa, marca: f.marca, modelo: f.modelo, ano: f.ano, tipo: f.tipo, status: f.status, km: f.km, prevKm: f.prevKm, prevData: f.prevData, docs: (f.docs || []).map((x) => ({ tipo: x.tipo, venc: x.venc })), manut: [] })),
       res: (d.res || []).filter((r) => ['pendente', 'aprovada', 'em_uso'].includes(r.status) || (r.retorno || '') >= lim).map((r) => ({ id: r.id, chamado: r.chamado, status: r.status, prioridade: r.prioridade, destino: r.destino, saida: r.saida, horaSaida: r.horaSaida, retorno: r.retorno, horaRetorno: r.horaRetorno, tracao: r.tracao, apoios: r.apoios || [], motorista: r.motorista, solicitante: r.solicitante, eventos: (r.eventos || []).map((e) => ({ eid: e.eid, status: e.status, inicio: e.inicio, fim: e.fim })), checklists: [], hist: [], custos: {} })),
     };
-    return send(res, 200, { data });
+    return send(res, 200, { data, v: VERSAO });
   }
 
   if (p.startsWith('/api/')) {

@@ -793,7 +793,7 @@ setInterval(()=>{if(S.totem&&Date.now()-tIni>3000)tDesenha()},30000);
 async function totemTV(k){
   SRV.tv=k;S.totem=true;document.body.classList.add('tvmode');
   const puxa=async()=>{try{const r=await fetch('/api/totem?k='+encodeURIComponent(k),{cache:'no-store'});
-      if(r.status===200){const j=await r.json();DB=migrate(j.data);$('#totem').classList.add('on');tDesenha()}
+      if(r.status===200){const j=await r.json();if(j.v){if(!SRV.tvV)SRV.tvV=j.v;else if(j.v!==SRV.tvV)return location.reload()}DB=migrate(j.data);$('#totem').classList.add('on');tDesenha()}
       else{$('#totem').classList.add('on');$('#totem').innerHTML=`<div style="margin:auto;text-align:center"><img src="logo.png" style="height:3em"><h2 style="margin-top:1em">Link do totem inválido ou desativado</h2><p style="color:#9aa49e">Peça ao administrador um novo link em Configurações → Totem / TV.</p></div>`}}catch(e){}};
   await puxa();setInterval(puxa,15000);
   try{if('wakeLock' in navigator)navigator.wakeLock.request('screen').then(w=>wakeL=w).catch(()=>{})}catch(e){}
